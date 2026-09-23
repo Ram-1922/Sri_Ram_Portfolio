@@ -135,9 +135,9 @@ export default function Hero() {
           {mounted && (
             <>
               {/* MOBILE: Static "Hovered" State - No interactions */}
-              <div className="flex lg:hidden relative w-full h-full justify-center items-center scale-[0.45] sm:scale-[0.75] origin-center">
+              <div className="flex lg:hidden relative w-full h-full justify-center items-center scale-[0.55] sm:scale-[0.75] origin-center">
                 <div
-                  className="absolute w-[clamp(280px,min(45vw,35dvh),370px)] h-[clamp(280px,min(45vw,35dvh),370px)] rounded-full border-[clamp(12px,min(3vw,2dvh),20px)] z-[2]"
+                  className="absolute w-[clamp(380px,min(45vw,35dvh),370px)] h-[clamp(380px,min(45vw,35dvh),370px)] rounded-full border-[clamp(12px,min(3vw,2dvh),20px)] z-[2]"
                   style={{
                     borderColor: "rgba(59,130,246,1)",
                     boxShadow: "0 0 30px rgba(59,130,246,0.4), inset 0 0 30px rgba(59,130,246,0.4)"
@@ -156,9 +156,9 @@ export default function Hero() {
                   {'>'}
                 </div>
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[260px] h-[260px] bg-blue-500/20 dark:bg-blue-400/30 rounded-full blur-[60px] z-[2] opacity-80" />
-                <div className="relative z-[4] w-[360px] h-[480px] flex justify-center items-end pointer-events-none">
+                <div className="relative z-[4] w-[560px] h-[680px] flex justify-center items-end pointer-events-none">
                   <img
-                    src={resolvedTheme === 'dark' ? "/profile5.png" : "/profile6.png"}
+                    src={resolvedTheme === 'dark' ? "/profile10.png" : "/profile10.png"}
                     alt={name}
                     className="object-contain w-full h-full drop-shadow-xl dark:drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)] pointer-events-auto"
                     style={{ WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)', maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)' }}
@@ -217,7 +217,7 @@ export default function Hero() {
                   className="relative z-[4] w-[460px] h-[580px] flex justify-center items-end pointer-events-none"
                 >
                   <img
-                    src={"/profile6.png"}
+                    src={"/profile10.png"}
                     alt={name}
                     className="object-contain w-full h-full drop-shadow-xl dark:drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)] pointer-events-auto"
                     style={{ WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)', maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)' }}
