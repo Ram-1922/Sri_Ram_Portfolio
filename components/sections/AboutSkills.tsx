@@ -4,66 +4,20 @@ import { motion, Variants } from "framer-motion";
 import { PORTFOLIO_DATA } from "@/data";
 import { BrainCircuit, Code2, Database, Sparkles, Flame, Server, HardDrive, Terminal } from "lucide-react";
 import { MagicContainer, MagicCard } from "@/components/ui/MagicBento";
-
-const NeuralNetworkBg = () => {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none -z-20 opacity-40 dark:opacity-20 flex items-center justify-center">
-      <motion.svg 
-        viewBox="0 0 800 600" 
-        className="w-full h-full max-w-[1200px]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 2 }}
-      >
-        <motion.path 
-          d="M 200,150 L 400,250 L 600,150 L 500,400 L 300,400 Z M 400,250 L 400,400 M 200,150 L 300,400 M 600,150 L 500,400" 
-          stroke="currentColor" 
-          strokeWidth="1.5" 
-          fill="none" 
-          className="text-purple-500/30"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: [0, 1, 1, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-        />
-        {[
-          { cx: 200, cy: 150, delay: 0 },
-          { cx: 400, cy: 250, delay: 1 },
-          { cx: 600, cy: 150, delay: 2 },
-          { cx: 500, cy: 400, delay: 3 },
-          { cx: 300, cy: 400, delay: 4 },
-          { cx: 400, cy: 400, delay: 5 },
-        ].map((node, i) => (
-          <motion.circle 
-            key={i}
-            cx={node.cx} 
-            cy={node.cy} 
-            r="6" 
-            className="fill-purple-500"
-            animate={{ 
-              scale: [1, 1.5, 1],
-              opacity: [0.5, 1, 0.5],
-              filter: ["blur(0px)", "blur(4px)", "blur(0px)"]
-            }}
-            transition={{ duration: 4, delay: node.delay, repeat: Infinity, ease: "easeInOut" }}
-          />
-        ))}
-      </motion.svg>
-    </div>
-  );
-};
+import { IosCard } from "@/components/ui/IosCard";
 
 const GetSkillIcon = ({ name }: { name: string }) => {
   const n = name.toLowerCase();
   if (n.includes('react') || n.includes('next') || n.includes('tailwind') || n.includes('css') || n.includes('html')) 
-    return <Code2 className="text-purple-500 w-4 h-4 lg:w-5 lg:h-5" />;
+    return <Code2 className="text-blue-500 dark:text-sky-400 w-4 h-4 lg:w-5 lg:h-5" />;
   if (n.includes('python') || n.includes('ai') || n.includes('gemini') || n.includes('rag') || n.includes('ollama')) 
-    return <BrainCircuit className="text-purple-500 w-4 h-4 lg:w-5 lg:h-5" />;
+    return <BrainCircuit className="text-blue-500 dark:text-sky-400 w-4 h-4 lg:w-5 lg:h-5" />;
   if (n.includes('node') || n.includes('js') || n.includes('express')) 
-    return <Flame className="text-purple-500 w-4 h-4 lg:w-5 lg:h-5" />;
+    return <Flame className="text-blue-500 dark:text-sky-400 w-4 h-4 lg:w-5 lg:h-5" />;
   if (n.includes('mongo') || n.includes('mysql') || n.includes('sql')) 
-    return <Database className="text-purple-500 w-4 h-4 lg:w-5 lg:h-5" />;
+    return <Database className="text-blue-500 dark:text-sky-400 w-4 h-4 lg:w-5 lg:h-5" />;
     
-  return <Terminal className="text-purple-500 w-4 h-4 lg:w-5 lg:h-5" />;
+  return <Terminal className="text-blue-500 dark:text-sky-400 w-4 h-4 lg:w-5 lg:h-5" />;
 };
 
 export default function AboutSkills() {
@@ -84,36 +38,35 @@ export default function AboutSkills() {
   };
 
   return (
-    <section id="skills" className="py-20 -mb-18 lg:py-32 w-[90%] lg:w-[75%] mx-auto overflow-hidden relative">
-      <NeuralNetworkBg />
+    <section id="skills" className="py-20 -mb-18 lg:py-32 w-[90%] lg:w-[75%] mx-auto overflow-visible relative">
       <MagicContainer 
-        className="flex flex-col lg:grid lg:grid-cols-6 lg:grid-rows-3 gap-6 lg:h-[900px] relative z-10" 
+        className="flex flex-col lg:grid lg:grid-cols-6 lg:grid-rows-3 gap-6 lg:min-h-[820px] relative z-10 overflow-visible" 
         enableSpotlight={true} 
-        glowColor="168, 85, 247"
+        glowColor="255, 255, 255"
       >
         
         {/* ========================================= */}
         {/* DESKTOP LAYOUT (Hidden on mobile)         */}
         {/* ========================================= */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} variants={slideFromLeft} className="hidden lg:block w-full lg:col-span-3 lg:row-span-2 h-full">
-          <MagicCard enableStars={true} enableTilt={false} clickEffect={true} 
-            className="w-full h-full !bg-white/95 dark:!bg-white/5 shadow-xl shadow-purple-200/50 dark:shadow-none backdrop-blur-xl !border !border-slate-200 dark:!border-white/10 p-12 rounded-tl-[3rem] rounded-bl-2xl rounded-tr-2xl rounded-br-2xl relative group overflow-hidden"
+          <MagicCard enableStars={false} enableTilt={true} clickEffect={true} 
+            className="ios-3d-card ios-slant-right w-full h-full p-8 lg:p-10 xl:p-12 rounded-tl-[3rem] rounded-bl-[2rem] rounded-tr-[2rem] rounded-br-[2rem] relative group overflow-hidden flex flex-col justify-between"
           >
-            <div className="absolute top-8 left-10 flex gap-2 z-10 pointer-events-none">
-              <div className="w-3 h-3 rounded-full bg-red-400 shadow-sm" />
-              <div className="w-3 h-3 rounded-full bg-yellow-400 shadow-sm" />
-              <div className="w-3 h-3 rounded-full bg-green-400 shadow-sm" />
+            <div>
+              <div className="flex gap-2 mb-6 relative z-10 pointer-events-none">
+                <div className="w-3 h-3 rounded-full bg-red-400 shadow-sm" />
+                <div className="w-3 h-3 rounded-full bg-yellow-400 shadow-sm" />
+                <div className="w-3 h-3 rounded-full bg-green-400 shadow-sm" />
+              </div>
+              
+              <h3 className="text-4xl xl:text-5xl font-heading font-black mb-5 text-slate-900 dark:text-white flex items-center gap-4 relative z-10 pointer-events-none leading-tight">
+                <span>{about.heading}<span className="text-blue-500">.</span></span> <Sparkles className="text-blue-500 dark:text-sky-400 animate-pulse w-8 h-8 xl:w-10 xl:h-10 shrink-0" />
+              </h3>
+              
+              <p className="font-mono text-sm uppercase tracking-wider mb-5 font-bold relative z-10 pointer-events-none bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-300 w-fit">// ABOUT_ME.md</p>
             </div>
-
-            <div className="absolute -top-24 -right-24 w-64 h-64 bg-purple-300/30 dark:bg-purple-400/10 rounded-full blur-[80px] pointer-events-none" />
             
-            <h3 className="text-5xl font-heading font-black mb-8 mt-6 text-slate-900 dark:text-white flex items-center gap-4 relative z-10 pointer-events-none leading-tight">
-              {about.heading} <Sparkles className="text-purple-500 animate-pulse w-10 h-10 shrink-0" />
-            </h3>
-            
-            <p className="font-mono text-sm text-purple-600 dark:text-purple-400 mb-4 font-bold relative z-10 pointer-events-none">// ABOUT_ME.md</p>
-            
-            <div className="space-y-6 select-text text-lg text-slate-700 dark:text-gray-300 font-medium leading-relaxed relative z-10 pointer-events-none pr-6">
+            <div className="space-y-4 xl:space-y-5 select-text text-base xl:text-lg text-slate-700 dark:text-gray-300 font-medium leading-relaxed relative z-10 pointer-events-none my-auto">
               {about.content.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
@@ -125,29 +78,27 @@ export default function AboutSkills() {
         {/* MOBILE LAYOUT (Hidden on desktop)         */}
         {/* ========================================= */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} variants={slideFromLeft} className="block lg:hidden w-full h-auto relative">
-          <div 
-            className="w-full h-fit bg-white/95 dark:bg-[#08080a]/95 shadow-xl shadow-purple-200/50 dark:shadow-none backdrop-blur-xl border border-slate-200 dark:border-white/10 p-6 sm:p-8 rounded-3xl relative overflow-hidden flex flex-col"
+          <IosCard
+            className="w-full h-fit p-6 sm:p-8 rounded-[2rem] relative overflow-hidden flex flex-col"
           >
-            <div className="absolute top-4 left-6 flex gap-2 z-10 pointer-events-none">
+            <div className="flex gap-2 mb-5 relative z-10 pointer-events-none">
               <div className="w-2.5 h-2.5 rounded-full bg-red-400 shadow-sm" />
               <div className="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow-sm" />
               <div className="w-2.5 h-2.5 rounded-full bg-green-400 shadow-sm" />
             </div>
-
-            <div className="absolute -top-24 -right-24 w-64 h-64 bg-purple-300/30 dark:bg-purple-400/10 rounded-full blur-[80px] pointer-events-none" />
             
-            <h3 className="text-3xl sm:text-4xl font-heading font-black mb-4 mt-6 text-slate-900 dark:text-white flex items-center gap-3 relative z-10 pointer-events-none leading-tight">
-              {about.heading} <Sparkles className="text-purple-500 animate-pulse w-6 h-6 shrink-0" />
+            <h3 className="text-3xl sm:text-4xl font-heading font-black mb-3 text-slate-900 dark:text-white flex items-center gap-3 relative z-10 pointer-events-none leading-tight">
+              <span>{about.heading}<span className="text-blue-500">.</span></span> <Sparkles className="text-blue-500 dark:text-sky-400 animate-pulse w-6 h-6 shrink-0" />
             </h3>
             
-            <p className="font-mono text-xs text-purple-600 dark:text-purple-400 mb-4 font-bold relative z-10 pointer-events-none">// ABOUT_ME.md</p>
+            <p className="font-mono text-xs uppercase tracking-wider mb-4 font-bold relative z-10 pointer-events-none bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-300 w-fit">// ABOUT_ME.md</p>
             
             <div className="space-y-4 text-sm sm:text-base text-slate-700 dark:text-gray-300 font-medium leading-relaxed relative z-10 pointer-events-none">
               {about.content.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
             </div>
-          </div>
+          </IosCard>
         </motion.div>
 
 
@@ -183,23 +134,20 @@ export default function AboutSkills() {
 
 function SkillBox({ title, tag, icon, items }: { title: string, tag: string, icon: React.ReactNode, items: string[] }) {
   return (
-    <MagicCard enableStars={true} enableTilt={false} clickEffect={true} 
-      className="w-full h-full min-h-[220px] lg:min-h-0 lg:h-full !bg-white/95 dark:!bg-white/5 shadow-lg shadow-purple-100/50 dark:shadow-none backdrop-blur-md !border !border-slate-200 dark:!border-white/10 p-5 sm:p-6 lg:p-8 flex flex-col transition-transform duration-300 hover:-translate-y-2 group overflow-hidden rounded-2xl"
+    <MagicCard enableStars={false} enableTilt={true} clickEffect={true} 
+      className="ios-3d-card ios-slant-left w-full h-full min-h-[220px] lg:min-h-0 lg:h-full p-5 sm:p-6 lg:p-8 flex flex-col group overflow-hidden rounded-[1.75rem]"
     >
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:14px_24px] pointer-events-none" />
-      <div className="absolute top-0 right-0 w-32 h-32 !bg-purple-100 dark:!bg-purple-500/15 rounded-bl-[100px] z-0 opacity-50 group-hover:scale-110 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />
-      
       <div className="flex flex-col mb-4 lg:mb-6 relative z-10 pointer-events-none">
-        <p className="font-mono text-[10px] lg:text-xs text-purple-500 dark:text-purple-400 mb-2 lg:mb-3 font-bold">{tag}</p>
+        <p className="font-mono text-[10px] lg:text-xs text-sky-600 dark:text-sky-400 mb-2 lg:mb-3 font-bold">{tag}</p>
         <div className="flex items-center gap-3">
-          <div className="p-2.5 lg:p-3 rounded-2xl !bg-purple-100 dark:!bg-purple-500/15 !text-purple-600 dark:!text-purple-400 !border !border-slate-200 dark:!border-white/5 shadow-sm">{icon}</div>
+          <div className="p-2.5 lg:p-3 rounded-2xl !bg-sky-100 dark:!bg-[#141418] !text-blue-600 dark:!text-sky-400 !border !border-slate-200 dark:!border-white/10 shadow-sm">{icon}</div>
           <h4 className="text-lg sm:text-xl lg:text-2xl font-heading font-bold text-slate-900 dark:text-white leading-tight">{title}</h4>
         </div>
       </div>
       
       <div className="flex flex-wrap gap-2 lg:gap-3 mt-auto relative z-10">
         {items.map((item, idx) => (
-          <span key={idx} className="flex items-center gap-1.5 lg:gap-2 font-mono px-2.5 py-1 sm:px-3 sm:py-1.5 lg:px-3.5 lg:py-1.5 text-xs lg:text-sm font-bold !bg-white dark:!bg-black/40 !border !border-slate-200 dark:!border-white/10 rounded-lg lg:rounded-xl text-slate-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:!border-purple-300 dark:hover:!border-purple-500/30 hover:scale-105 transition-all cursor-default shadow-sm dark:shadow-none whitespace-nowrap">
+          <span key={idx} className="flex items-center gap-1.5 lg:gap-2 font-mono px-2.5 py-1 sm:px-3 sm:py-1.5 lg:px-3.5 lg:py-1.5 text-xs lg:text-sm font-bold !bg-white dark:!bg-[#131316] !border !border-slate-200 dark:!border-white/[0.09] rounded-lg lg:rounded-xl text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:!border-slate-400 dark:hover:!border-white/45 hover:scale-105 transition-all cursor-default shadow-sm dark:shadow-none whitespace-nowrap">
             <GetSkillIcon name={item} />
             {item}
           </span>

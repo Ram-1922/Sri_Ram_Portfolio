@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import TerminalToggle from "@/components/ui/TerminalToggle";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
+import { scrollToWithLenis } from "@/components/SmoothScroll";
+import { INTRO_COMPLETE_EVENT } from "@/components/ui/IntroVideoMorph";
 
 const NAV_LINKS = [
   { name: "About Me", id: "skills" },
@@ -20,12 +22,12 @@ const ContactButton = ({ scrollTo }: { scrollTo: (id: string) => void }) => {
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       onClick={() => scrollTo("resume-contact")}
-      className="relative px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-black font-mono text-[10px] sm:text-xs font-bold transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 sm:gap-2 overflow-hidden border border-transparent dark:hover:border-sky-500 hover:border-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.15)]"
+      className="keycap-btn keycap-sm keycap-primary relative px-3.5 py-1.5 sm:px-4 sm:py-2 font-mono text-[10px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2"
     >
-      <motion.span 
-        animate={{ opacity: [1, 0.4, 1] }} 
-        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }} 
-        className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-sky-400 dark:bg-sky-500 shadow-[0_0_8px_rgba(56,189,248,0.8)] shrink-0"
+      <motion.span
+        animate={{ opacity: [1, 0.35, 1], scale: [1, 1.2, 1] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-sky-400 dark:bg-sky-500 shadow-[0_0_8px_rgba(56,189,248,0.9)] shrink-0"
       />
       <span className="relative z-10 tracking-widest uppercase w-[55px] sm:w-[75px] text-center inline-block">
         {isHovered ? (
@@ -34,12 +36,14 @@ const ContactButton = ({ scrollTo }: { scrollTo: (id: string) => void }) => {
           "CONTACT"
         )}
       </span>
-      <motion.div
-        initial={{ x: "-150%" }}
-        animate={{ x: isHovered ? "150%" : "-150%" }}
-        transition={{ duration: 0.7, ease: "linear", repeat: isHovered ? Infinity : 0 }}
-        className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/20 dark:via-black/20 to-transparent skew-x-12 z-0"
-      />
+      <span className="absolute inset-0 overflow-hidden rounded-[inherit] pointer-events-none z-0">
+        <motion.div
+          initial={{ x: "-150%" }}
+          animate={{ x: isHovered ? "150%" : "-150%" }}
+          transition={{ duration: 0.7, ease: "linear", repeat: isHovered ? Infinity : 0 }}
+          className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 dark:via-black/15 to-transparent skew-x-12"
+        />
+      </span>
     </motion.button>
   );
 };
@@ -47,72 +51,167 @@ const ContactButton = ({ scrollTo }: { scrollTo: (id: string) => void }) => {
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [introReady, setIntroReady] = useState(false);
+
+  // Keep navbar & scroll progress hidden until intro video syncs on homepage top load
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.pathname !== "/" || window.scrollY > 180) {
+      setIntroReady(true);
+      return;
+    }
+
+    const markReady = () => setIntroReady(true);
+    window.addEventListener(INTRO_COMPLETE_EVENT, markReady);
+    const safetyTimer = window.setTimeout(markReady, 7500);
+
+    return () => {
+      window.removeEventListener(INTRO_COMPLETE_EVENT, markReady);
+      window.clearTimeout(safetyTimer);
+    };
+  }, []);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    const handleScroll = () => setIsScrolled(window.scrollY > 40);
     handleScroll();
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  // Track active section smoothly while scrolling
+  useEffect(() => {
+    const sectionIds = ["hero", "skills", "projects", "education", "experience", "achievements", "resume-contact"];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
 
-  const headerBg = isScrolled 
-    ? "bg-white/90 dark:bg-[#0a0a0c]/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] py-2 sm:py-3 lg:py-4 border-slate-200/50 dark:border-white/10 border" 
-    : "bg-transparent py-4 sm:py-6 lg:py-8 border-transparent border shadow-none";
+    if (!elements.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible.length > 0) {
+          const id = visible[0].target.id;
+          if (id === "hero") {
+            setActiveSection(null);
+          } else if (id === "experience") {
+            setActiveSection("education");
+          } else {
+            setActiveSection(id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: [0.05, 0.2, 0.5] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollTo = (id: string) => {
+    scrollToWithLenis(`#${id}`, -80);
+  };
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center pt-2 sm:pt-4 lg:pt-6 px-4 pointer-events-none transition-all duration-500">
-        <motion.div 
-          layout
-          className={`pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 px-4 sm:px-6 lg:px-8 py-2 sm:py-3 rounded-full transition-all duration-500 w-full max-w-[1050px] ${headerBg}`}
+      <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center pt-3 sm:pt-4 lg:pt-5 px-4 pointer-events-none">
+        <motion.div
+          initial={{ y: -24, opacity: 0 }}
+          animate={introReady ? { y: 0, opacity: 1 } : { y: -24, opacity: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className={`${
+            introReady ? "pointer-events-auto" : "pointer-events-none"
+          } relative flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 px-4 sm:px-6 transition-all duration-500 rounded-full w-full ${
+            isScrolled
+              ? "max-w-[940px] py-2 sm:py-2.5 bg-white/80 dark:bg-[#0b0b0d]/90 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 dark:border-white/[0.11] shadow-[0_8px_32px_rgba(15,23,42,0.1),0_2px_6px_rgba(15,23,42,0.05),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.8),0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.12)]"
+              : "max-w-[1080px] py-2.5 sm:py-3.5 bg-white/45 dark:bg-[#0a0a0c]/65 backdrop-blur-xl border border-slate-200/60 dark:border-white/[0.08] shadow-[0_4px_20px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          }`}
         >
-          <div 
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className={`text-base sm:text-lg lg:text-xl font-heading font-black cursor-pointer tracking-tight flex-shrink-0 transition-colors duration-300 text-slate-900 dark:text-white`}
-          >
-            Sri Ram<span className="text-blue-500">.</span>
-          </div>
+          {/* Specular Top Rim Highlight */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 dark:via-sky-400/40 to-transparent"
+          />
 
-          {/* Navigation links hidden on mobile, visible on md and up */}
-          <nav className="hidden md:flex items-center relative z-10 flex-1 justify-center" onMouseLeave={() => setHoveredLink(null)}>
-            {NAV_LINKS.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => scrollTo(link.id)}
-                onMouseEnter={() => setHoveredLink(link.name)}
-                className={`relative px-3 lg:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs lg:text-sm font-semibold transition-colors tracking-wide whitespace-nowrap text-slate-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400`}
-              >
-                {hoveredLink === link.name && (
-                  <motion.div
-                    layoutId="nav-hover-pill"
-                    className="absolute inset-0 bg-slate-100 dark:bg-white/10 rounded-full -z-10"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10">{link.name}</span>
-              </button>
-            ))}
+          {/* Brand Logo */}
+          <button
+            type="button"
+            onClick={() => scrollToWithLenis(0)}
+            className="group flex items-center gap-2 text-base sm:text-lg lg:text-xl font-heading font-black cursor-pointer tracking-tight flex-shrink-0 transition-transform duration-300 hover:scale-[1.03] text-slate-900 dark:text-white"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-60" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-tr from-blue-500 to-cyan-400" />
+            </span>
+            <span>
+              Sri Ram<span className="text-blue-500">.</span>
+            </span>
+          </button>
+
+          {/* Navigation Links (Desktop) - Classic Pill Style */}
+          <nav
+            className="hidden md:flex items-center relative z-10 flex-1 justify-center gap-1"
+            onMouseLeave={() => setHoveredLink(null)}
+          >
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <button
+                  key={link.name}
+                  type="button"
+                  onClick={() => scrollTo(link.id)}
+                  onMouseEnter={() => setHoveredLink(link.name)}
+                  className={`relative px-3.5 lg:px-4 py-1.5 sm:py-2 text-xs lg:text-sm font-semibold transition-colors tracking-wide whitespace-nowrap rounded-full cursor-pointer ${
+                    isActive
+                      ? "text-blue-600 dark:text-sky-400"
+                      : "text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-active-pill"
+                      className="absolute inset-0 rounded-full bg-blue-500/10 dark:bg-sky-400/15 border border-blue-500/25 dark:border-sky-400/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_16px_rgba(56,189,248,0.18)] -z-10"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  {hoveredLink === link.name && !isActive && (
+                    <motion.div
+                      layoutId="nav-hover-pill"
+                      className="absolute inset-0 bg-slate-100 dark:bg-white/10 rounded-full -z-20"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]" />
+                    )}
+                    {link.name}
+                  </span>
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Only Theme Switch and Contact Button visible on mobile */}
-          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0 ml-auto">
+          {/* Right Controls */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 ml-auto">
             <TerminalToggle />
             <ContactButton scrollTo={scrollTo} />
           </div>
         </motion.div>
       </header>
 
-      <ScrollProgress className="top-0 h-[2px] lg:h-[3px] z-[101] opacity-90" />
+      <ScrollProgress
+        className={`top-0 h-[2px] lg:h-[3px] z-[101] transition-opacity duration-500 ${
+          introReady ? "opacity-90" : "opacity-0 pointer-events-none"
+        }`}
+      />
     </>
   );
 }

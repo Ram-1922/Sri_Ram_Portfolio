@@ -3,6 +3,9 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring, Variants } from "framer-motion";
 import {EDUCATION_DATA} from "@/data";
+import { IosCard } from "@/components/ui/IosCard";
+import { SectionOrbitalCircle } from "@/components/ui/SectionOrbitalCircle";
+import { ViewportMount } from "@/components/ui/ViewportMount";
 
 const DOT_COLORS = [
   "bg-sky-500 shadow-[0_0_10px_rgba(14,165,233,0.8)]",
@@ -43,14 +46,15 @@ export default function Education() {
       <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-12 relative items-start">
         
         <div className="w-full lg:col-span-4 lg:col-start-9 lg:order-last h-full relative mb-10 lg:mb-0">
-          <div className="sticky top-24 lg:top-32 flex flex-col items-start lg:items-end text-left lg:text-right mb-0">
-            <h2 className="text-4xl select-none lg:text-5xl font-heading font-black text-slate-900 dark:text-white flex items-center gap-4 mb-2">
-              Education
+          <div className="sticky top-24 lg:top-32 z-10 flex flex-col items-start lg:items-end text-left lg:text-right mb-0">
+            <SectionOrbitalCircle align="right" variant="vortex" />
+            <h2 className="text-4xl select-none lg:text-5xl font-heading font-black text-slate-900 dark:text-white flex items-center gap-1 mb-2">
+              <span>Education<span className="text-blue-500">.</span></span>
             </h2>
-            <p className="font-mono text-xs select-none lg:text-sm text-sky-500 uppercase tracking-widest mt-2 font-bold">
+            <p className="font-mono text-xs select-none lg:text-sm uppercase tracking-widest mt-2 font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
               // Academic_Background
             </p>
-            <p className="text-slate-600 select-none dark:text-slate-400 text-sm lg:text-base mt-4 max-w-xs">
+            <p className="text-slate-600 select-none dark:text-slate-300 text-sm lg:text-base mt-4 max-w-xs">
               My formal education journey, foundational learning, and degree progression.
             </p>
           </div>
@@ -66,7 +70,8 @@ export default function Education() {
           />
 
           <div className="flex flex-col gap-12 relative z-10 pb-8 mt-0">
-            {EDUCATION_DATA.map((item, idx) => (
+            <ViewportMount fallbackHeight="520px">
+              {EDUCATION_DATA.map((item, idx) => (
               <motion.div 
                 key={idx} 
                 initial="hidden" 
@@ -75,18 +80,22 @@ export default function Education() {
                 variants={slideUp} 
                 className="relative pl-8 lg:pl-12"
               >
-                <div className={`absolute left-0 top-[6px] w-4 h-4 rounded-full ${DOT_COLORS[idx % DOT_COLORS.length]} border-2 border-white dark:border-[#0a0a0a] z-10`} />
+                <div className={`absolute left-0 top-[26px] w-4 h-4 rounded-full ${DOT_COLORS[idx % DOT_COLORS.length]} border-2 border-white dark:border-[#0a0a0a] z-10`} />
                 
-                <div className="bg-transparent">
-                  <h3 className="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-tight">
+                <IosCard
+                  tiltStrength={2.8}
+                  slantDirection="right"
+                  className="rounded-2xl lg:rounded-[1.75rem] p-5 sm:p-6 lg:p-7"
+                >
+                  <h3 className="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-tight relative z-10">
                     {item.degree}
                   </h3>
-                  <p className={`text-base lg:text-lg font-medium mt-1 mb-4 ${TEXT_COLORS[idx % TEXT_COLORS.length]}`}>
+                  <p className={`text-base lg:text-lg font-medium mt-1 mb-4 relative z-10 ${TEXT_COLORS[idx % TEXT_COLORS.length]}`}>
                     {item.institution}
                   </p>
                   
                   {item.points && (
-                    <div className="space-y-2 lg:space-y-3">
+                    <div className="space-y-2 lg:space-y-3 relative z-10">
                       {item.points.map((point, i) => (
                         <p key={i} className="text-slate-600 dark:text-slate-400 text-sm lg:text-base leading-relaxed">
                           {point}
@@ -95,9 +104,10 @@ export default function Education() {
                     </div>
                   )}
 
-                </div>
+                </IosCard>
               </motion.div>
             ))}
+            </ViewportMount>
           </div>
         </div>
 

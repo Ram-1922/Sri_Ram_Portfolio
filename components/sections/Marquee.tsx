@@ -109,7 +109,7 @@ export default function Marquee() {
 
   return (
     <div 
-      className="w-full select-none overflow-hidden -mb-13 bg-slate-50 dark:bg-[#101012]/95 py-6 md:py-8 border-y border-slate-200 dark:border-purple-500/10 flex whitespace-nowrap cursor-default transition-colors duration-500"
+      className="w-full select-none overflow-hidden -mb-13 bg-white dark:bg-[#08080a] py-6 md:py-8 border-y border-slate-200 dark:border-white/10 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.75)] flex whitespace-nowrap cursor-default transition-colors duration-500 relative z-20"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -123,13 +123,21 @@ export default function Marquee() {
             whileHover={{ scale: 1.1 }}
             className="flex items-center gap-3 md:gap-4 group"
           >
-            <div className="opacity-70 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-md scale-100">
+            <div className="opacity-85 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-md scale-100">
               {tech.icon}
             </div>
-            <span className="text-2xl md:text-4xl font-black text-slate-300 dark:text-gray-600 uppercase tracking-widest transition-colors duration-300 group-hover:text-purple-500 dark:group-hover:text-sky-400">
-              {tech.name}
+            <span className="relative text-2xl md:text-4xl font-black uppercase tracking-widest inline-block">
+              <span className="text-slate-600 dark:text-slate-300 transition-opacity duration-300 group-hover:opacity-0">
+                {tech.name}
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              >
+                {tech.name}
+              </span>
             </span>
-            <span className="text-purple-500/30 dark:text-sky-500/30 text-xl md:text-2xl ml-6 md:ml-12">•</span>
+            <span className="text-blue-500/40 dark:text-sky-400/50 text-xl md:text-2xl ml-6 md:ml-12">•</span>
           </motion.div>
         ))}
       </motion.div>

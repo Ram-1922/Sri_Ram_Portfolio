@@ -2,7 +2,6 @@
 
 import React, { useRef, useEffect, useCallback, useState } from 'react';
 import { gsap } from 'gsap';
-import './MagicBento.css';
 
 const DEFAULT_PARTICLE_COUNT = 12;
 const DEFAULT_SPOTLIGHT_RADIUS = 400;
@@ -179,13 +178,19 @@ export const MagicCard: React.FC<{ children: React.ReactNode; className?: string
     const handleMouseEnter = () => {
       isHoveredRef.current = true;
       if (enableStars) animateParticles();
-      if (enableTilt) gsap.to(element, { rotateX: 5, rotateY: 5, duration: 0.3, ease: 'power2.out', transformPerspective: 1000 });
+      if (enableTilt) gsap.to(element, { rotateX: 2, rotateY: 2, y: -4, duration: 0.35, ease: 'power2.out', transformPerspective: 1200 });
     };
 
     const handleMouseLeave = () => {
       isHoveredRef.current = false;
       if (enableStars) clearAllParticles();
-      if (enableTilt) gsap.to(element, { rotateX: 0, rotateY: 0, duration: 0.3, ease: 'power2.out' });
+      if (enableTilt) {
+        const isLeftSlant = element.classList.contains('ios-slant-left');
+        const isRightSlant = element.classList.contains('ios-slant-right');
+        const restX = (isLeftSlant || isRightSlant) && window.innerWidth >= 768 ? 1.6 : 0;
+        const restY = window.innerWidth >= 768 ? (isLeftSlant ? -2.2 : isRightSlant ? 2.2 : 0) : 0;
+        gsap.to(element, { rotateX: restX, rotateY: restY, y: 0, duration: 0.55, ease: 'power3.out', transformPerspective: 1200 });
+      }
       if (enableMagnetism) gsap.to(element, { x: 0, y: 0, duration: 0.3, ease: 'power2.out' });
     };
 
@@ -197,7 +202,7 @@ export const MagicCard: React.FC<{ children: React.ReactNode; className?: string
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
 
-      if (enableTilt) gsap.to(element, { rotateX: ((y - centerY) / centerY) * -10, rotateY: ((x - centerX) / centerX) * 10, duration: 0.1, ease: 'power2.out', transformPerspective: 1000 });
+      if (enableTilt) gsap.to(element, { rotateX: ((y - centerY) / centerY) * -3.5, rotateY: ((x - centerX) / centerX) * 3.5, y: -4, duration: 0.25, ease: 'power2.out', transformPerspective: 1200 });
       if (enableMagnetism) gsap.to(element, { x: (x - centerX) * 0.05, y: (y - centerY) * 0.05, duration: 0.3, ease: 'power2.out' });
     };
 
@@ -231,6 +236,9 @@ export const MagicCard: React.FC<{ children: React.ReactNode; className?: string
   // THE FIX: Adding 'magic-bento-card' to the className ensures the GlobalSpotlight CSS attaches to it!
   return (
     <div ref={cardRef} className={`magic-bento-card magic-bento-card--border-glow ${className}`} style={{ position: 'relative', overflow: 'hidden', '--glow-color': glowColor } as React.CSSProperties}>
+      <div aria-hidden="true" className="ios-modern-dots" />
+      <div aria-hidden="true" className="ios-top-beam" />
+      <div aria-hidden="true" className="ios-slant-sweep" />
       {children}
     </div>
   );

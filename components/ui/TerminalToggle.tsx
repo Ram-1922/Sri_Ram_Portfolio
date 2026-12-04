@@ -1,69 +1,108 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import {
+  ThemeTransitionOverlay,
+  type ThemeTransitionMode,
+} from "@/components/ui/ThemeTransitionOverlay";
 
 export default function TerminalToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [text, setText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [transitionMode, setTransitionMode] = useState<ThemeTransitionMode>(null);
 
-  // Initialize the text once mounted
+  const isAnimatingRef = useRef(false);
+  const pendingThemeRef = useRef<"dark" | "light" | null>(null);
+
+  // Initialize the text once mounted (skip while custom transition typing is running)
   useEffect(() => {
     setMounted(true);
-    if (resolvedTheme) {
+    if (resolvedTheme && !isAnimatingRef.current) {
       setText(`"${resolvedTheme}"`);
     }
   }, [resolvedTheme]);
 
+  const handleApplyTheme = useCallback(() => {
+    if (pendingThemeRef.current) {
+      setTheme(pendingThemeRef.current);
+    }
+  }, [setTheme]);
+
+  const handleTransitionComplete = useCallback(async () => {
+    setTransitionMode(null);
+
+    const nextTheme = pendingThemeRef.current;
+    const nextLabel = nextTheme === "dark" ? '"dark"' : '"light"';
+
+    // Type out the new theme value after the light/dark reveal
+    for (let i = 1; i <= nextLabel.length; i++) {
+      setText(nextLabel.slice(0, i));
+      await new Promise((r) => setTimeout(r, 70));
+    }
+
+    pendingThemeRef.current = null;
+    isAnimatingRef.current = false;
+    setIsTyping(false);
+  }, []);
+
   // Prevent hydration mismatch
-  if (!mounted) return <div className="w-[140px] h-9" />;
+  if (!mounted) return <div className="w-[68px] sm:w-[140px] h-9" />;
 
   const handleToggle = async () => {
-    if (isTyping) return; // Prevent clicking while it's already typing
+    if (isTyping || isAnimatingRef.current) return;
+    isAnimatingRef.current = true;
     setIsTyping(true);
 
-    const current = resolvedTheme === "dark" ? '"dark"' : '"light"';
-    const next = resolvedTheme === "dark" ? '"light"' : '"dark"';
-    const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+    const isCurrentlyDark = resolvedTheme === "dark";
+    const current = isCurrentlyDark ? '"dark"' : '"light"';
+    const nextTheme = isCurrentlyDark ? "light" : "dark";
+    pendingThemeRef.current = nextTheme;
 
-    // Step 1: Backspace the current word
+    // Step 1: Backspace the current theme string quickly
     for (let i = current.length; i >= 0; i--) {
       setText(current.slice(0, i));
-      await new Promise(r => setTimeout(r, 60)); // Deletion speed
+      await new Promise((r) => setTimeout(r, 42));
     }
 
-    // Step 2: Flip the actual theme while the string is empty
-    setTheme(nextTheme);
-    await new Promise(r => setTimeout(r, 150)); // Tiny pause before typing starts
-
-    // Step 3: Type out the new word
-    for (let i = 1; i <= next.length; i++) {
-      setText(next.slice(0, i));
-      await new Promise(r => setTimeout(r, 80)); // Typing speed
-    }
-
-    setIsTyping(false);
+    // Step 2: Trigger the top-center powercut / blue-ray bright theme transition
+    setTransitionMode(isCurrentlyDark ? "to-light" : "to-dark");
   };
 
+  const mobileLabel = text.replace(/"/g, "");
+
   return (
-    <button
-      onClick={handleToggle}
-      className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-slate-200/50 dark:bg-black/40 border border-slate-300 dark:border-white/10 font-mono text-[10px] sm:text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-300/50 dark:hover:bg-black/60 transition-colors shadow-inner"
-    >
-      <span className="text-purple-600 dark:text-purple-400 font-bold tracking-wide">sys.theme</span>
-      <span className="text-slate-500 font-bold">=</span>
-      <span className="text-amber-600 dark:text-emerald-400 min-w-[55px] text-left inline-flex items-center">
-        {text}
-        {/* The Blinking Terminal Cursor */}
-        <motion.span
-          animate={{ opacity: [1, 0, 1] }}
-          transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-          className="inline-block w-1.5 h-3 sm:w-2 sm:h-3.5 bg-slate-500 dark:bg-slate-400 ml-0.5"
-        />
-      </span>
-    </button>
+    <>
+      <button
+        onClick={handleToggle}
+        className="keycap-btn keycap-sm keycap-neutral flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs"
+      >
+        <span className="hidden sm:inline text-purple-600 dark:text-purple-400 font-bold tracking-wide">
+          sys.theme
+        </span>
+        <span className="hidden sm:inline text-slate-500 font-bold">=</span>
+        <span className="sm:hidden text-amber-600 dark:text-emerald-400 font-bold inline-flex items-center justify-center min-w-[34px]">
+          {mobileLabel}
+        </span>
+        <span className="hidden sm:inline-flex text-amber-600 dark:text-emerald-400 min-w-[55px] text-left items-center">
+          {text}
+          {/* The Blinking Terminal Cursor */}
+          <motion.span
+            animate={{ opacity: [1, 0, 1] }}
+            transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+            className="inline-block w-1.5 h-3 sm:w-2 sm:h-3.5 bg-slate-500 dark:bg-slate-400 ml-0.5"
+          />
+        </span>
+      </button>
+
+      <ThemeTransitionOverlay
+        mode={transitionMode}
+        onApplyTheme={handleApplyTheme}
+        onComplete={handleTransitionComplete}
+      />
+    </>
   );
 }

@@ -1,32 +1,32 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Nunito, Outfit, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import Noise from "@/components/ui/Noise"; 
+import Noise from "@/components/ui/Noise";
+import SmoothScroll from "@/components/SmoothScroll";
 
-// 1. Inter for crisp, clean UI text
-const inter = Inter({ 
-  subsets: ["latin"], 
-  variable: "--font-inter",
-  display: 'swap',
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-nunito",
+  display: "swap",
 });
 
-// 2. Space Grotesk for high-tech, engineering-focused headings
-const spaceGrotesk = Space_Grotesk({ 
-  subsets: ["latin"], 
-  variable: "--font-heading",
-  display: 'swap',
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "700", "900"],
+  variable: "--font-outfit",
+  display: "swap",
 });
 
-// 3. JetBrains Mono for authentic terminal and code visuals
-const jetBrainsMono = JetBrains_Mono({ 
-  subsets: ["latin"], 
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
   variable: "--font-mono",
-  display: 'swap',
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  
   title: "Sri Ram M  Portfolio",
   description: "Full-Stack Developer, AI Enthusiast & Software Engineer",
 };
@@ -37,17 +37,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="scroll-smooth">
-      {/* Inject all 3 font variables into the body */}
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable} font-sans antialiased`}>
+    <html
+      lang="en"
+      className={`${nunito.variable} ${outfit.variable} ${jetBrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
-          <Noise /> 
-          {children}
+          <SmoothScroll>
+            <Noise />
+            {children}
+          </SmoothScroll>
         </ThemeProvider>
       </body>
     </html>

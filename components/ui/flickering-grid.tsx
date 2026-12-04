@@ -13,6 +13,7 @@ interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
   height?: number
   className?: string
   maxOpacity?: number
+  hollow?: boolean
 }
 
 export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
@@ -24,33 +25,47 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   height,
   className,
   maxOpacity = 0.3,
+  hollow = false,
   ...props
 }) => {
+  void hollow
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [isInView, setIsInView] = useState(false)
-  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
 
   const memoizedColor = useMemo(() => {
-    const toRGBA = (color: string) => {
-      if (typeof window === "undefined") {
-        return `rgba(0, 0, 0,`
+    const trimmed = color.trim()
+    const hexMatch = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(trimmed)
+    if (hexMatch) {
+      let hex = hexMatch[1]
+      if (hex.length === 3) {
+        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
       }
-      const canvas = document.createElement("canvas")
-      canvas.width = canvas.height = 1
-      const ctx = canvas.getContext("2d")
-      if (!ctx) return "rgba(255, 0, 0,"
-      ctx.fillStyle = color
-      ctx.fillRect(0, 0, 1, 1)
-      const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+      const r = parseInt(hex.slice(0, 2), 16)
+      const g = parseInt(hex.slice(2, 4), 16)
+      const b = parseInt(hex.slice(4, 6), 16)
       return `rgba(${r}, ${g}, ${b},`
     }
-    return toRGBA(color)
+    const rgbMatch = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(trimmed)
+    if (rgbMatch) {
+      return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]},`
+    }
+    if (typeof window === "undefined") {
+      return `rgba(0, 0, 0,`
+    }
+    const canvas = document.createElement("canvas")
+    canvas.width = canvas.height = 1
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return "rgba(255, 0, 0,"
+    ctx.fillStyle = trimmed
+    ctx.fillRect(0, 0, 1, 1)
+    const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+    return `rgba(${r}, ${g}, ${b},`
   }, [color])
 
   const setupCanvas = useCallback(
     (canvas: HTMLCanvasElement, width: number, height: number) => {
-      const dpr = window.devicePixelRatio || 1
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = width * dpr
       canvas.height = height * dpr
       canvas.style.width = `${width}px`
@@ -119,20 +134,38 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
     let gridParams: ReturnType<typeof setupCanvas> | null = null
 
     if (canvas && container && ctx) {
-      const updateCanvasSize = () => {
-        const newWidth = width || container.clientWidth
-        const newHeight = height || container.clientHeight
-        setCanvasSize({ width: newWidth, height: newHeight })
-        gridParams = setupCanvas(canvas, newWidth, newHeight)
+      const updateCanvasSize = (newWidth?: number, newHeight?: number) => {
+        const w = width || newWidth || container.clientWidth
+        const h = height || newHeight || container.clientHeight
+        if (w === 0 || h === 0) return
+        gridParams = setupCanvas(canvas, w, h)
       }
 
-      updateCanvasSize()
+      let idleTimer: number | null = null
+      let idleId: number | null = null
+      const scheduleInit = () => {
+        if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+          idleId = window.requestIdleCallback(() => updateCanvasSize(), { timeout: 350 })
+        } else {
+          idleTimer = window.setTimeout(() => updateCanvasSize(), 200)
+        }
+      }
+      scheduleInit()
 
       let lastTime = 0
       const animate = (time: number) => {
-        if (!isInView || !gridParams) return
+        if (!isInView) return
+        if (!gridParams) {
+          animationFrameId = requestAnimationFrame(animate)
+          return
+        }
+        const elapsed = time - lastTime
+        if (elapsed < 55) {
+          animationFrameId = requestAnimationFrame(animate)
+          return
+        }
 
-        const deltaTime = (time - lastTime) / 1000
+        const deltaTime = elapsed / 1000
         lastTime = time
 
         updateSquares(gridParams.squares, deltaTime)
@@ -148,8 +181,10 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
         animationFrameId = requestAnimationFrame(animate)
       }
 
-      resizeObserver = new ResizeObserver(() => {
-        updateCanvasSize()
+      resizeObserver = new ResizeObserver((entries) => {
+        const entry = entries[0]
+        if (!entry) return
+        updateCanvasSize(entry.contentRect.width, entry.contentRect.height)
       })
       resizeObserver.observe(container)
 
@@ -164,19 +199,27 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
       if (isInView) {
         animationFrameId = requestAnimationFrame(animate)
       }
+
+      return () => {
+        if (idleId !== null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+          window.cancelIdleCallback(idleId)
+        }
+        if (idleTimer !== null) {
+          window.clearTimeout(idleTimer)
+        }
+        if (animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId)
+        }
+        if (resizeObserver) {
+          resizeObserver.disconnect()
+        }
+        if (intersectionObserver) {
+          intersectionObserver.disconnect()
+        }
+      }
     }
 
-    return () => {
-      if (animationFrameId !== null) {
-        cancelAnimationFrame(animationFrameId)
-      }
-      if (resizeObserver) {
-        resizeObserver.disconnect()
-      }
-      if (intersectionObserver) {
-        intersectionObserver.disconnect()
-      }
-    }
+    return undefined
   }, [setupCanvas, updateSquares, drawGrid, width, height, isInView])
 
   return (
@@ -187,11 +230,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
     >
       <canvas
         ref={canvasRef}
-        className="pointer-events-none"
-        style={{
-          width: canvasSize.width,
-          height: canvasSize.height,
-        }}
+        className="pointer-events-none block w-full h-full"
       />
     </div>
   )
