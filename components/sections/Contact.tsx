@@ -20,6 +20,7 @@ import {
   Search,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import { EXPAND_SECTIONS_EVENT } from "@/components/SmoothScroll";
 import { Dock, DockIcon } from "@/components/ui/dock";
 import Magnetic from "@/components/ui/Magnetic";
 import { SectionOrbitalCircle } from "@/components/ui/SectionOrbitalCircle";
@@ -390,24 +391,33 @@ export default function ExperienceContact() {
       }
     };
 
+    const onExpand = () => {
+      setShowHologram(true);
+      startGeoLookup();
+    };
+    window.addEventListener(EXPAND_SECTIONS_EVENT, onExpand);
+
     const sectionEl = document.getElementById("resume-contact");
     if (!sectionEl || typeof IntersectionObserver === "undefined") {
-      return;
+      setShowHologram(true);
+      return () => window.removeEventListener(EXPAND_SECTIONS_EVENT, onExpand);
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setShowHologram(true);
-          startGeoLookup();
+          onExpand();
           observer.disconnect();
         }
       },
-      { rootMargin: "750px 0px" }
+      { rootMargin: "900px 0px" }
     );
     observer.observe(sectionEl);
 
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener(EXPAND_SECTIONS_EVENT, onExpand);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {

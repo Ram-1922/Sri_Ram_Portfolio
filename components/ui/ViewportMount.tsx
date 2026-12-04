@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { EXPAND_SECTIONS_EVENT } from "@/components/SmoothScroll";
 
 export function ViewportMount({
   children,
   fallbackHeight = "480px",
-  rootMargin = "900px 0px",
+  rootMargin = "1200px 0px",
 }: {
   children: ReactNode;
   fallbackHeight?: string;
@@ -16,10 +17,13 @@ export function ViewportMount({
 
   useEffect(() => {
     if (mounted) return;
+    const expandNow = () => setMounted(true);
+    window.addEventListener(EXPAND_SECTIONS_EVENT, expandNow);
+
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setMounted(true);
-      return;
+      return () => window.removeEventListener(EXPAND_SECTIONS_EVENT, expandNow);
     }
 
     const observer = new IntersectionObserver(
@@ -33,7 +37,10 @@ export function ViewportMount({
     );
     observer.observe(el);
 
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener(EXPAND_SECTIONS_EVENT, expandNow);
+      observer.disconnect();
+    };
   }, [mounted, rootMargin]);
 
   if (mounted) return <>{children}</>;
