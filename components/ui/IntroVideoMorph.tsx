@@ -78,17 +78,17 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
     height: 1080,
   });
 
-  const revealSite = () => {
+  const revealNavbarAndUnlock = () => {
     if (hasRevealedSite.current) return;
     hasRevealedSite.current = true;
     document.body.style.overflow = "";
-    onComplete();
     window.dispatchEvent(new CustomEvent(INTRO_COMPLETE_EVENT));
   };
 
   const finishImmediately = () => {
     hasTriggeredMorph.current = true;
-    revealSite();
+    revealNavbarAndUnlock();
+    onComplete();
     setPhase("done");
   };
 
@@ -193,13 +193,15 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
     const v = vidMetricsRef.current;
     const isDark = resolvedTheme === "dark";
 
-    // "Sri Ram M." spans ~57% of the 16:9 frame width at 00:04
-    const vidNameWidth = v.width * 0.57;
+    // Exact resting pixels measured from logo intro.mp4 final frame (1920x1080 at t=4.9s):
+    // bbox=(437,481)-(1502,661) -> width=55.47%, centerX=50.49%, centerY=52.87%
+    const vidNameWidth = v.width * 0.5547;
     const startScale = vidNameWidth / targetBox.width;
-    const vidCenterX = v.left + v.width * 0.5;
-    const vidCenterY = v.top + v.height * 0.51;
+    const vidCenterX = v.left + v.width * 0.5049;
+    const vidCenterY = v.top + v.height * 0.5287;
     const targetCenterX = targetBox.left + targetBox.width * 0.5;
-    const targetCenterY = targetBox.top + targetBox.height * 0.5;
+    // Visual glyph center of cap-height text inside leading-none box sits ~0.48 from top
+    const targetCenterY = targetBox.top + targetBox.height * 0.48;
 
     const dx = vidCenterX - targetCenterX;
     const dy = vidCenterY - targetCenterY;
@@ -210,67 +212,70 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
         y: dy,
         scale: startScale,
         transformOrigin: "center center",
-        color: "#0f172a",
-        opacity: 1,
+        color: "#1c293a",
+        opacity: 0,
       });
 
       const tl = gsap.timeline({
         onComplete: () => {
-          revealSite();
-          requestAnimationFrame(() => {
-            setPhase("done");
-          });
+          revealNavbarAndUnlock();
+          onComplete();
+          setPhase("done");
         },
       });
 
-      // Crossfade the video layer away while the crisp HTML text takes over
+      // Smooth cross-dissolve from video frame into crisp HTML morph heading (no double-text blink)
+      tl.to(
+        el,
+        { opacity: 1, duration: 0.18, ease: "sine.out" },
+        0
+      );
+
       if (videoWrapRef.current) {
         tl.to(
           videoWrapRef.current,
-          { opacity: 0, duration: 0.22, ease: "power1.out" },
-          0
+          { opacity: 0, duration: 0.24, ease: "sine.inOut" },
+          0.02
         );
       }
 
-      // 1. Glide and scale "Sri Ram M." precisely into Hero <h1> while the screen stays pure white
+      // 1. Glide and scale "Sri Ram M." precisely into Hero <h1>
       tl.to(
         el,
         {
           x: 0,
           y: 0,
           scale: 1,
-          duration: 0.78,
+          duration: 0.82,
           ease: "power3.inOut",
         },
         0.04
       );
 
-      // 2. Once synced with Hero <h1>, reveal navbar, Hero section & entire page as backdrop fades
+      // 2. Smoothly reveal navbar, Hero section & entire page as backdrop fades
       tl.call(() => {
-        revealSite();
-      }, [], 0.78);
+        revealNavbarAndUnlock();
+      }, [], 0.68);
 
-      if (isDark) {
-        tl.to(
-          el,
-          {
-            color: "#ffffff",
-            duration: 0.48,
-            ease: "power2.out",
-          },
-          0.78
-        );
-      }
+      tl.to(
+        el,
+        {
+          color: isDark ? "#ffffff" : "#0f172a",
+          duration: 0.45,
+          ease: "sine.inOut",
+        },
+        0.58
+      );
 
       if (backdropRef.current) {
         tl.to(
           backdropRef.current,
           {
             opacity: 0,
-            duration: 0.56,
-            ease: "power2.out",
+            duration: 0.52,
+            ease: "sine.inOut",
           },
-          0.78
+          0.56
         );
       }
     });
@@ -318,7 +323,7 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
             const vid = e.currentTarget;
             if (
               vid.duration &&
-              vid.currentTime >= vid.duration - 0.14 &&
+              vid.currentTime >= vid.duration - 0.05 &&
               !hasTriggeredMorph.current
             ) {
               triggerMorph();
@@ -343,7 +348,7 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
         </video>
       </div>
 
-      {/* Morphing "Sri Ram M." synced pixel-for-pixel into Hero <h1> */}
+      {/* Morphing "Sri Ram M." sized & positioned identically to final video frame, then synced smoothly into Hero <h1> */}
       {phase === "morphing" && targetBox && (
         <h1
           ref={morphTextRef}
@@ -357,7 +362,7 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
             letterSpacing: targetBox.letterSpacing,
             margin: 0,
           }}
-          className="font-heading font-black tracking-tighter leading-tight whitespace-nowrap pointer-events-none z-20"
+          className="inline-block font-heading font-black tracking-tight leading-none whitespace-nowrap pointer-events-none z-20"
         >
           <span>Sri Ram </span>
           <span className="text-[#3086f7]">M.</span>

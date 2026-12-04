@@ -231,19 +231,14 @@ export default function Hero() {
           <div>
             <h1
               id="hero-name-target"
-              className={`text-[clamp(1.9rem,5.4dvh+1.8vw,4.5rem)] font-heading font-black tracking-tighter mb-1 lg:mb-3 text-slate-900 dark:text-white leading-tight whitespace-nowrap ${
+              className={`inline-block w-fit text-[clamp(1.9rem,5.4dvh+1.8vw,4.5rem)] font-heading font-black tracking-tight mb-2 lg:mb-4 text-slate-900 dark:text-white leading-none whitespace-nowrap ${
                 introDone ? "opacity-100" : "opacity-0"
               }`}
             >
               <span className="text-slate-900 dark:text-white">{firstName} </span>
               <span className="text-[#3086f7]">M.</span>
             </h1>
-            <motion.div
-              initial={false}
-              animate={introDone ? { y: 0 } : { y: 12 }}
-              transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-              className="h-8 sm:h-12 lg:h-14 overflow-hidden mt-1 flex items-center justify-start w-full"
-            >
+            <div className="h-8 sm:h-12 lg:h-14 overflow-hidden mt-1 flex items-center justify-start w-full">
               <AnimatePresence mode="wait">
                 <motion.h2
                   key={roleIndex}
@@ -256,24 +251,14 @@ export default function Hero() {
                   {HERO_ROLES[roleIndex]}
                 </motion.h2>
               </AnimatePresence>
-            </motion.div>
+            </div>
           </div>
 
-          <motion.p
-            initial={false}
-            animate={introDone ? { y: 0 } : { y: 12 }}
-            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-400 font-normal leading-relaxed tracking-wide max-w-xl px-0 mt-2 lg:mt-0"
-          >
+          <p className="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-400 font-normal leading-relaxed tracking-wide max-w-xl px-0 mt-2 lg:mt-0">
             {intro}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={false}
-            animate={introDone ? { y: 0 } : { y: 12 }}
-            transition={{ duration: 0.65, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 lg:gap-5 mt-4 lg:mt-8 w-full sm:w-auto px-0 pb-2"
-          >
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 lg:gap-5 mt-4 lg:mt-8 w-full sm:w-auto px-0 pb-2">
             <motion.a
               href="#resume-contact"
               onClick={(e) => {
@@ -309,28 +294,18 @@ export default function Hero() {
               <FolderOpenDot className="w-4 h-4 lg:w-5 lg:h-5 text-slate-500 dark:text-slate-400 group-hover:text-blue-500 dark:group-hover:text-sky-400 transition-colors" />
               <span className="whitespace-nowrap">Featured_Work</span>
             </a>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={false}
-            animate={introDone ? { y: 0 } : { y: 12 }}
-            transition={{ duration: 0.65, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="ios-3d-card flex items-center justify-start mb-5 gap-2 lg:gap-3 mt-4 lg:mt-8 px-4 py-3 lg:px-5 lg:py-3.5 rounded-2xl w-fit mx-0"
-          >
+          <div className="ios-3d-card flex items-center justify-start mb-5 gap-2 lg:gap-3 mt-4 lg:mt-8 px-4 py-3 lg:px-5 lg:py-3.5 rounded-2xl w-fit mx-0">
             <Terminal className="text-blue-600 dark:text-blue-400 shrink-0 w-4 h-4 lg:w-5 lg:h-5" />
             <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-mono tracking-wider font-medium">
               {status}
             </span>
-          </motion.div>
+          </div>
         </motion.div>
 
         {/* RIGHT COLUMN: Full-Body Portrait Stage with Synced Orbital Rings, Glow & Zoom */}
-        <motion.div
-          initial={false}
-          animate={introDone ? { y: 0 } : { y: 18 }}
-          transition={{ duration: 0.8, delay: 0.08, ease: "easeOut" }}
-          className="order-first lg:order-last flex justify-center items-center h-[clamp(340px,54dvh,540px)] lg:h-[clamp(480px,72dvh,680px)] w-full lg:col-span-5 relative mt-2 lg:mt-0"
-        >
+        <div className="order-first lg:order-last flex justify-center items-center h-[clamp(340px,54dvh,540px)] lg:h-[clamp(480px,72dvh,680px)] w-full lg:col-span-5 relative mt-2 lg:mt-0">
           <div className="relative w-full h-full flex justify-center items-center">
             {/* Pointer-parallax layer for modern orbital backdrop & brackets */}
             <div
@@ -419,17 +394,18 @@ export default function Hero() {
                 <Image
                   src="/profile-full.png"
                   alt={name}
-                  width={1004}
-                  height={1506}
+                  width={2557}
+                  height={3840}
+                  quality={100}
                   priority
                   fetchPriority="high"
-                  sizes="(max-width: 640px) 340px, (max-width: 1023px) 420px, 502px"
+                  unoptimized
                   className="hero-scroll-zoom w-full h-full object-contain will-change-transform drop-shadow-xl dark:drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)] pointer-events-auto"
                 />
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
     </div>
