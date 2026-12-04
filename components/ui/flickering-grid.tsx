@@ -141,13 +141,13 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
         gridParams = setupCanvas(canvas, w, h)
       }
 
-      let idleTimer: number | null = null
+      let idleTimer: ReturnType<typeof setTimeout> | null = null
       let idleId: number | null = null
       const scheduleInit = () => {
-        if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
           idleId = window.requestIdleCallback(() => updateCanvasSize(), { timeout: 350 })
         } else {
-          idleTimer = window.setTimeout(() => updateCanvasSize(), 200)
+          idleTimer = globalThis.setTimeout(() => updateCanvasSize(), 200)
         }
       }
       scheduleInit()
@@ -201,11 +201,11 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
       }
 
       return () => {
-        if (idleId !== null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        if (idleId !== null && typeof window !== "undefined" && typeof window.cancelIdleCallback === "function") {
           window.cancelIdleCallback(idleId)
         }
         if (idleTimer !== null) {
-          window.clearTimeout(idleTimer)
+          globalThis.clearTimeout(idleTimer)
         }
         if (animationFrameId !== null) {
           cancelAnimationFrame(animationFrameId)
