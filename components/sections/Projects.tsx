@@ -1,13 +1,30 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { PORTFOLIO_DATA } from "@/data";
-import { ExternalLink, Server, GitBranch } from "lucide-react";
+import { GitBranch, Rocket, X } from "lucide-react";
 import { IosCard } from "@/components/ui/IosCard";
 import { SectionOrbitalCircle } from "@/components/ui/SectionOrbitalCircle";
 import { PolyHavenHeroBg } from "@/components/ui/PolyHavenHeroBg";
 
 export default function Projects() {
+  const [mounted, setMounted] = useState(false);
+  const [offlineProject, setOfflineProject] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!offlineProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOfflineProject(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [offlineProject]);
   return (
     <section
       id="projects"
@@ -43,16 +60,13 @@ export default function Projects() {
           const isLiveAvailable = project.live && project.live !== "#" && project.live !== "";
 
           return (
-            <motion.div
+            <div
               key={idx}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-20px" }}
-              transition={{ duration: 0.6, delay: 0.1 }}
               className="relative lg:sticky lg:top-32 rounded-[2rem] lg:rounded-[2.5rem] z-10"
             >
               <IosCard
-                tiltStrength={2.2}
+                tiltStrength={1.6}
+                scrollSlant={false}
                 className="rounded-[2rem] lg:rounded-[2.5rem] p-6 sm:p-8 lg:p-10 flex flex-col justify-between group relative w-full min-h-fit lg:min-h-[560px] overflow-hidden"
               >
 
@@ -125,15 +139,12 @@ export default function Projects() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => {
-                          alert("Status: Offline.\nThe live deployment for this project will be available soon.");
-                        }}
-                        aria-label={`${project.title} live deployment offline`}
-                        className="keycap-btn keycap-muted cursor-not-allowed flex-1 xl:flex-none group relative flex items-center justify-center gap-1.5 lg:gap-2 px-3.5 lg:px-5 py-2 lg:py-2.5 font-mono text-[10px] lg:text-xs font-bold w-auto z-10"
+                        onClick={() => setOfflineProject(project.title)}
+                        aria-label={`${project.title} live deployment status`}
+                        className="keycap-btn keycap-muted cursor-pointer flex-1 xl:flex-none group relative flex items-center justify-center gap-1.5 lg:gap-2 px-3.5 lg:px-5 py-2 lg:py-2.5 font-mono text-[10px] lg:text-xs font-bold w-auto z-10"
                       >
                         <span className="relative flex h-2 w-2 lg:h-2.5 lg:w-2.5 z-10">
-                          <span className="absolute inline-flex h-full w-full rounded-full opacity-75 bg-slate-400"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 lg:h-2.5 lg:w-2.5 bg-slate-500"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 lg:h-2.5 lg:w-2.5 bg-slate-500 dark:bg-slate-400"></span>
                         </span>
                         <span className="relative z-10">Live</span>
                       </button>
@@ -142,11 +153,78 @@ export default function Projects() {
                 </div>
 
               </IosCard>
-            </motion.div>
+            </div>
           );
         })}
       </div>
       </div>
+
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {offlineProject && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setOfflineProject(null)}
+                className="fixed inset-0 z-[9990] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="offline-deploy-title"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="ios-3d-card relative w-full max-w-md rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-white/10 shadow-2xl"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOfflineProject(null)}
+                    aria-label="Close popup"
+                    className="absolute top-4 right-4 p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-sky-400">
+                      <Rocket className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-widest text-blue-600 dark:text-sky-400 font-bold">
+                        {offlineProject}
+                      </p>
+                      <h4
+                        id="offline-deploy-title"
+                        className="text-lg font-heading font-bold text-slate-900 dark:text-white leading-tight"
+                      >
+                        Deployment Status
+                      </h4>
+                    </div>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed mb-5">
+                    This is not deployed yet. It will be deployed soon.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setOfflineProject(null)}
+                    className="keycap-btn keycap-primary w-full py-2.5 font-mono text-xs font-bold cursor-pointer"
+                  >
+                    Okay
+                  </button>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </section>
   );
 }

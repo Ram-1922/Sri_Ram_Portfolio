@@ -86,9 +86,17 @@ export default function Experience() {
                   tiltStrength={2.5}
                   className="rounded-2xl lg:rounded-[1.75rem] p-5 sm:p-6 lg:p-7"
                 >
-                  <h3 className="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-tight relative z-10">
-                    {item.role}
-                  </h3>
+                  <div className="flex items-start justify-between gap-3 relative z-10">
+                    <h3 className="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white leading-tight">
+                      {item.role}
+                    </h3>
+                    {"statusBadge" in item && item.statusBadge && (
+                      <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                        {item.statusBadge}
+                      </span>
+                    )}
+                  </div>
                   <p className={`text-base lg:text-lg font-medium mt-1 mb-4 relative z-10 ${TEXT_COLORS[idx % TEXT_COLORS.length]}`}>
                     {item.company}
                   </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { PORTFOLIO_DATA, HERO_ROLES } from "@/data";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -239,18 +239,12 @@ export default function Hero() {
               <span className="text-[#3086f7]">M.</span>
             </h1>
             <div className="h-8 sm:h-12 lg:h-14 overflow-hidden mt-1 flex items-center justify-start w-full">
-              <AnimatePresence mode="wait">
-                <motion.h2
-                  key={roleIndex}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.5, ease: "easeInOut" }}
-                  className="text-xl sm:text-4xl lg:text-5xl font-heading font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-400 whitespace-nowrap py-1"
-                >
-                  {HERO_ROLES[roleIndex]}
-                </motion.h2>
-              </AnimatePresence>
+              <h2
+                key={roleIndex}
+                className="hero-role-enter text-xl sm:text-4xl lg:text-5xl font-heading font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-400 whitespace-nowrap py-1"
+              >
+                {HERO_ROLES[roleIndex]}
+              </h2>
             </div>
           </div>
 

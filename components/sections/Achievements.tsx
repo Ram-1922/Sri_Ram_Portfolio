@@ -43,17 +43,14 @@ export default function Achievements() {
       <div className="w-full lg:w-2/3 flex flex-col gap-10 lg:gap-[15vh] pb-[5vh] lg:pb-[10vh] relative z-20">
         <ViewportMount fallbackHeight="640px">
           {ACHIEVEMENTS_DATA.map((item, idx) => (
-          <motion.div
+          <div
             key={idx}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-20px" }}
-            transition={{ duration: 0.6, delay: 0.1 }}
             className="relative lg:sticky lg:top-32 rounded-[2rem] lg:rounded-[2.5rem] z-10"
           >
             <IosCard
-              tiltStrength={2.5}
+              tiltStrength={1.6}
               slantDirection="right"
+              scrollSlant={false}
               className="rounded-[2rem] lg:rounded-[2.5rem] p-6 sm:p-8 lg:p-10 flex flex-col justify-between group relative w-full min-h-fit lg:min-h-[540px] overflow-hidden"
             >
 
@@ -95,7 +92,7 @@ export default function Achievements() {
               </div>
 
             </IosCard>
-          </motion.div>
+          </div>
         ))}
         </ViewportMount>
       </div>

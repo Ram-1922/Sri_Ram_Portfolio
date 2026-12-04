@@ -2,7 +2,6 @@
 
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import {
   ThemeTransitionOverlay,
   type ThemeTransitionMode,
@@ -89,11 +88,10 @@ export default function TerminalToggle() {
         </span>
         <span className="hidden sm:inline-flex text-amber-600 dark:text-emerald-400 min-w-[55px] text-left items-center">
           {text}
-          {/* The Blinking Terminal Cursor */}
-          <motion.span
-            animate={{ opacity: [1, 0, 1] }}
-            transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-            className="inline-block w-1.5 h-3 sm:w-2 sm:h-3.5 bg-slate-500 dark:bg-slate-400 ml-0.5"
+          {/* GPU-composited blinking terminal cursor (opacity only, no visibility fallback) */}
+          <span
+            aria-hidden="true"
+            className="terminal-cursor-blink inline-block w-1.5 h-3 sm:w-2 sm:h-3.5 bg-slate-500 dark:bg-slate-400 ml-0.5"
           />
         </span>
       </button>

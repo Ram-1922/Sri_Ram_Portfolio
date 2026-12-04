@@ -24,10 +24,9 @@ const ContactButton = ({ scrollTo }: { scrollTo: (id: string) => void }) => {
       onClick={() => scrollTo("resume-contact")}
       className="keycap-btn keycap-sm keycap-primary relative px-3.5 py-1.5 sm:px-4 sm:py-2 font-mono text-[10px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2"
     >
-      <motion.span
-        animate={{ opacity: [1, 0.35, 1], scale: [1, 1.2, 1] }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-sky-400 dark:bg-sky-500 shadow-[0_0_8px_rgba(56,189,248,0.9)] shrink-0"
+      <span
+        aria-hidden="true"
+        className="contact-dot-pulse w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-sky-400 dark:bg-sky-500 shadow-[0_0_8px_rgba(56,189,248,0.9)] shrink-0"
       />
       <span className="relative z-10 tracking-widest uppercase w-[55px] sm:w-[75px] text-center inline-block">
         {isHovered ? (

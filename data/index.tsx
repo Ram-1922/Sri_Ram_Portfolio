@@ -10,7 +10,7 @@ export const HERO_ROLES = [
 
 // 2. MARQUEE TECH STACK
 export const MARQUEE_TECH = [
-  "Vanilla JS", "React", "Next.js", "Firebase", "Python", 
+  "Vanilla JS", "React", "Next.js", "Firebase", "Python",
   "Flask", "AI", "Tailwind", "MongoDB", "OpenCV"
 ];
 
@@ -57,6 +57,19 @@ export const EDUCATION_DATA = [
 
 // 5. EXPERIENCE DATA
 export const EXPERIENCE_DATA = [
+  {
+    role: "Full Stack Engineer",
+    company: "SynecX AI Labs",
+    date: "October 2026 – Present",
+    statusBadge: "Present",
+    points: [
+      "Working as a Full Stack Engineer intern, contributing to the development and enhancement of web applications.",
+      "Building and integrating frontend and backend components while working with modern web technologies and REST APIs.",
+      "Improving application performance, implementing secure development practices, and developing scalable software solutions."
+    ],
+    dotColor: "bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.8)]",
+    subColor: "text-blue-500 dark:text-blue-400",
+  },
   {
     role: "AI/ML Intern",
     company: "Nxtlogic Software Solutions",
@@ -176,7 +189,7 @@ export const PORTFOLIO_DATA = {
   skills: {
     frontend: ["ReactJS", "UI/UX", "Front-end Web Developer", "HTML/CSS/JS"],
     backend: ["Node.js", "FastAPI"],
-    ai: ["Git","Github","Vscode","Gemini API", "Ollama", "AI Agents"],
+    ai: ["Git", "Github", "Vscode", "Gemini API", "Ollama", "AI Agents"],
     dbms: SKILLS_DBMS,
     tools: SKILLS_TOOLS
   },

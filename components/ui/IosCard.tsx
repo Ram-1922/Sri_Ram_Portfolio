@@ -28,6 +28,12 @@ export function IosCard({
   const outerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<{
+    rx: gsap.QuickToFunc;
+    ry: gsap.QuickToFunc;
+  } | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const pointerPosRef = useRef({ x: 0, y: 0 });
 
   const getBaseSlant = () => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -66,31 +72,68 @@ export function IosCard({
     { scope: outerRef, dependencies: [scrollSlant, slantDirection] }
   );
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width - 0.5;
-    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+  // Initialize reusable GSAP quickTo setters on card mount (avoids allocating tweens per mousemove frame)
+  useGSAP(
+    () => {
+      if (!cardRef.current || (typeof window !== "undefined" && window.innerWidth < 768)) return;
+      tiltRef.current = {
+        rx: gsap.quickTo(cardRef.current, "rotateX", { duration: 0.35, ease: "power2.out" }),
+        ry: gsap.quickTo(cardRef.current, "rotateY", { duration: 0.35, ease: "power2.out" }),
+      };
+      return () => {
+        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      };
+    },
+    { scope: cardRef }
+  );
 
+  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !cardRef.current) return;
     gsap.to(cardRef.current, {
-      rotateX: -relY * tiltStrength * 2,
-      rotateY: relX * tiltStrength * 2,
       y: -5,
       transformPerspective: 1200,
       duration: 0.35,
       ease: "power2.out",
       overwrite: "auto",
     });
-
     if (sheenRef.current) {
-      const px = ((e.clientX - rect.left) / rect.width) * 100;
-      const py = ((e.clientY - rect.top) / rect.height) * 100;
       sheenRef.current.style.opacity = "1";
-      sheenRef.current.style.background = `radial-gradient(420px circle at ${px}% ${py}%, ${sheenColor}, transparent 65%)`;
     }
   };
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !cardRef.current) return;
+    pointerPosRef.current.x = e.clientX;
+    pointerPosRef.current.y = e.clientY;
+    if (rafRef.current !== null) return;
+
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const card = cardRef.current;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+
+      const localX = pointerPosRef.current.x - rect.left;
+      const localY = pointerPosRef.current.y - rect.top;
+      const relX = localX / rect.width - 0.5;
+      const relY = localY / rect.height - 0.5;
+
+      if (tiltRef.current) {
+        tiltRef.current.rx(-relY * tiltStrength * 2);
+        tiltRef.current.ry(relX * tiltStrength * 2);
+      }
+
+      if (sheenRef.current) {
+        sheenRef.current.style.transform = `translate3d(${localX}px, ${localY}px, 0) translate(-50%, -50%)`;
+      }
+    });
+  };
+
   const handlePointerLeave = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     if (!cardRef.current) return;
     const base = getBaseSlant();
     gsap.to(cardRef.current, {
@@ -98,7 +141,7 @@ export function IosCard({
       rotateY: base.rotateY,
       y: 0,
       transformPerspective: 1200,
-      duration: 0.6,
+      duration: 0.55,
       ease: "power3.out",
       overwrite: "auto",
     });
@@ -118,6 +161,7 @@ export function IosCard({
     <div ref={outerRef} className="w-full h-full will-change-transform">
       <div
         ref={cardRef}
+        onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         className={cn("ios-3d-card will-change-transform", slantClass, className)}
@@ -125,15 +169,18 @@ export function IosCard({
       >
         {/* Modern Architectural Micro-Dot Matrix */}
         <div aria-hidden="true" className="ios-modern-dots" />
-        {/* Modern Top-Edge Specular Beam */}
+        {/* Modern Top-Edge Specular Rim Beam */}
         <div aria-hidden="true" className="ios-top-beam" />
         {/* Modern Slanted Light Sweep */}
         <div aria-hidden="true" className="ios-slant-sweep" />
-        {/* Dynamic iOS Specular Sheen Layer */}
+        {/* GPU-composited Dynamic iOS Specular Sheen Layer */}
         <div
           ref={sheenRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 z-[2]"
+          style={{
+            background: `radial-gradient(circle, ${sheenColor} 0%, transparent 65%)`,
+          }}
+          className="pointer-events-none absolute top-0 left-0 w-[640px] h-[640px] rounded-full opacity-0 transition-opacity duration-300 z-[2] will-change-transform"
         />
         {children}
       </div>
