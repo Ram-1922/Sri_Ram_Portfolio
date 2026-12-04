@@ -198,7 +198,7 @@ export default function Hero() {
         className="relative lg:sticky lg:top-0 min-h-[100dvh] lg:h-[100dvh] select-none py-5 w-full flex items-center justify-center overflow-hidden px-6 md:px-12 lg:px-24 transition-colors duration-500 bg-white dark:bg-[#030305]"
       >
       <IntroVideoMorph targetId="hero-name-target" onComplete={() => setIntroDone(true)} />
-      {mounted && isDesktop && isDark && (
+      {mounted && isDesktop && isDark && introDone && (
         <div className="hero-light-rays absolute inset-0 z-[1] pointer-events-none opacity-100 block will-change-[opacity,filter]">
           <LightRays
             raysOrigin="top-center"
@@ -390,10 +390,10 @@ export default function Hero() {
                   alt={name}
                   width={2557}
                   height={3840}
-                  quality={100}
+                  quality={95}
                   priority
                   fetchPriority="high"
-                  unoptimized
+                  sizes="(max-width: 640px) 440px, (max-width: 1023px) 600px, 1080px"
                   className="hero-scroll-zoom w-full h-full object-contain will-change-transform drop-shadow-xl dark:drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)] pointer-events-auto"
                 />
               </div>

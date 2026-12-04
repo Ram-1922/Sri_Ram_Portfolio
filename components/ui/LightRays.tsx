@@ -102,10 +102,12 @@ const LightRays: React.FC<LightRaysProps> = ({
   const rendererRef = useRef<Renderer | null>(null);
   const mouseRef = useRef({ x: 0.5, y: 0.5 });
   const smoothMouseRef = useRef({ x: 0.5, y: 0.5 });
+  const rectRef = useRef<DOMRect | null>(null);
   const animationIdRef = useRef<number | null>(null);
   const meshRef = useRef<Mesh | null>(null);
   const cleanupFunctionRef = useRef<(() => void) | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [useCssFallback, setUseCssFallback] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
@@ -144,13 +146,26 @@ const LightRays: React.FC<LightRaysProps> = ({
 
       if (!containerRef.current) return;
 
+      // Render soft volumetric beams at 0.5x resolution (16x fewer fragment ops than dpr=2, smoother upscaling)
       const renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio, 2),
+        dpr: 0.5,
         alpha: true
       });
       rendererRef.current = renderer;
 
       const gl = renderer.gl;
+      const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpuName = debugInfo
+        ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '')
+        : String(gl.getParameter(gl.RENDERER) || '');
+      if (/swiftshader|llvmpipe|software|mesa offscreen/i.test(gpuName)) {
+        const loseContextExt = gl.getExtension('WEBGL_lose_context');
+        if (loseContextExt) loseContextExt.loseContext();
+        rendererRef.current = null;
+        setUseCssFallback(true);
+        return;
+      }
+
       gl.canvas.style.width = '100%';
       gl.canvas.style.height = '100%';
 
@@ -167,7 +182,7 @@ void main() {
   gl_Position = vec4(position, 0.0, 1.0);
 }`;
 
-      const frag = `precision highp float;
+      const frag = `precision mediump float;
 
 uniform float iTime;
 uniform vec2  iResolution;
@@ -294,9 +309,12 @@ void main() {
       const updatePlacement = () => {
         if (!containerRef.current || !renderer) return;
 
-        renderer.dpr = Math.min(window.devicePixelRatio, 2);
+        renderer.dpr = 0.5;
 
-        const { clientWidth: wCSS, clientHeight: hCSS } = containerRef.current;
+        const rect = containerRef.current.getBoundingClientRect();
+        rectRef.current = rect;
+        const wCSS = rect.width;
+        const hCSS = rect.height;
         renderer.setSize(wCSS, hCSS);
 
         const dpr = renderer.dpr;
@@ -310,10 +328,17 @@ void main() {
         uniforms.rayDir.value = dir;
       };
 
+      let lastFrameTime = 0;
       const loop = (t: number) => {
         if (!rendererRef.current || !uniformsRef.current || !meshRef.current) {
           return;
         }
+
+        if (t - lastFrameTime < 32) {
+          animationIdRef.current = requestAnimationFrame(loop);
+          return;
+        }
+        lastFrameTime = t;
 
         uniforms.iTime.value = t * 0.001;
 
@@ -432,17 +457,31 @@ void main() {
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!containerRef.current || !rendererRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
+      const rect = rectRef.current ?? containerRef.current.getBoundingClientRect();
+      rectRef.current = rect;
+      const x = (e.clientX - rect.left) / (rect.width || 1);
+      const y = (e.clientY - rect.top) / (rect.height || 1);
       mouseRef.current = { x, y };
     };
 
-    if (followMouse) {
-      window.addEventListener('mousemove', handleMouseMove);
+    if (followMouse && !useCssFallback) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
       return () => window.removeEventListener('mousemove', handleMouseMove);
     }
-  }, [followMouse]);
+  }, [followMouse, useCssFallback]);
+
+  if (useCssFallback) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`light-rays-container ${className}`.trim()}
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 65% at 50% -6%, rgba(117, 178, 252, 0.34) 0%, rgba(56, 189, 248, 0.14) 42%, transparent 78%), conic-gradient(from 165deg at 50% -10%, transparent 0deg, rgba(117, 178, 252, 0.18) 10deg, transparent 18deg, rgba(117, 178, 252, 0.22) 28deg, transparent 36deg)',
+        }}
+      />
+    );
+  }
 
   return <div ref={containerRef} className={`light-rays-container ${className}`.trim()} />;
 };

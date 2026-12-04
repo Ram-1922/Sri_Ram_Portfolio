@@ -118,13 +118,17 @@ export default function Header() {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center pt-3 sm:pt-4 lg:pt-5 px-4 pointer-events-none">
-        <motion.div
-          initial={{ y: -24, opacity: 0 }}
-          animate={introReady ? { y: 0, opacity: 1 } : { y: -24, opacity: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          style={{
+            transform: introReady ? "translate3d(0, 0, 0)" : "translate3d(0, -24px, 0)",
+            opacity: introReady ? 1 : 0,
+          }}
           className={`${
-            introReady ? "pointer-events-auto" : "pointer-events-none"
-          } relative flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 px-4 sm:px-6 transition-all duration-500 rounded-full w-full ${
+            introReady ? "header-ready pointer-events-auto" : "pointer-events-none"
+          } w-full flex justify-center transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity]`}
+        >
+        <div
+          className={`relative flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 px-4 sm:px-6 transition-[background-color,border-color,box-shadow,padding,max-width] duration-500 rounded-full w-full ${
             isScrolled
               ? "max-w-[940px] py-2 sm:py-2.5 bg-white/80 dark:bg-[#0b0b0d]/90 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 dark:border-white/[0.11] shadow-[0_8px_32px_rgba(15,23,42,0.1),0_2px_6px_rgba(15,23,42,0.05),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.8),0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.12)]"
               : "max-w-[1080px] py-2.5 sm:py-3.5 bg-white/45 dark:bg-[#0a0a0c]/65 backdrop-blur-xl border border-slate-200/60 dark:border-white/[0.08] shadow-[0_4px_20px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)]"
@@ -203,7 +207,8 @@ export default function Header() {
             <TerminalToggle />
             <ContactButton scrollTo={scrollTo} />
           </div>
-        </motion.div>
+        </div>
+        </div>
       </header>
 
       <ScrollProgress
