@@ -1097,41 +1097,41 @@ body {
 
 .dark .magic-bento-card.keycap-card,
 .dark .keycap-card {
-  background: linear-gradient(180deg, #272e40 0%, #1b2030 78%, #141824 100%);
-  border: 1.5px solid #475569;
+  background: linear-gradient(180deg, #141417 0%, #0b0b0d 78%, #070709 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 6px 0 #334155,
-    0 9px 0 1.5px rgba(148, 163, 184, 0.16),
-    0 16px 28px -4px rgba(0, 0, 0, 0.88),
-    inset 5px 0 0 rgba(10, 14, 24, 0.52),
-    inset -5px 0 0 rgba(10, 14, 24, 0.52),
-    inset 0 2px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -9px 0 #0f131f;
+    0 6px 0 #1f1f24,
+    0 9px 0 1.5px rgba(255, 255, 255, 0.06),
+    0 16px 28px -4px rgba(0, 0, 0, 0.92),
+    inset 5px 0 0 rgba(0, 0, 0, 0.55),
+    inset -5px 0 0 rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -9px 0 #040406;
 }
 
 .dark .magic-bento-card.keycap-card:hover,
 .dark .keycap-card:hover {
   transform: translateY(4px);
-  border-color: #64748b;
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 2px 0 #334155,
-    0 4px 0 1.5px rgba(148, 163, 184, 0.2),
-    0 8px 18px -2px rgba(56, 189, 248, 0.22),
-    inset 5px 0 0 rgba(10, 14, 24, 0.48),
-    inset -5px 0 0 rgba(10, 14, 24, 0.48),
-    inset 0 2px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -7px 0 #0f131f;
+    0 2px 0 #1f1f24,
+    0 4px 0 1.5px rgba(255, 255, 255, 0.09),
+    0 8px 18px -2px rgba(0, 0, 0, 0.94),
+    inset 5px 0 0 rgba(0, 0, 0, 0.5),
+    inset -5px 0 0 rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -7px 0 #040406;
 }
 
 .dark .magic-bento-card.keycap-card:active,
 .dark .keycap-card:active {
   transform: translateY(6px);
   box-shadow:
-    0 0 0 #334155,
-    0 1.5px 0 1.5px rgba(148, 163, 184, 0.22),
-    inset 5px 0 0 rgba(8, 10, 16, 0.72),
-    inset -5px 0 0 rgba(8, 10, 16, 0.72),
-    inset 0 -6px 0 #0b0e17;
+    0 0 0 #1f1f24,
+    0 1.5px 0 1.5px rgba(255, 255, 255, 0.1),
+    inset 5px 0 0 rgba(0, 0, 0, 0.72),
+    inset -5px 0 0 rgba(0, 0, 0, 0.72),
+    inset 0 -6px 0 #030305;
 }
 
 .global-spotlight {

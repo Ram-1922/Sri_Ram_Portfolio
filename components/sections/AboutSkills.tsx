@@ -469,7 +469,7 @@ function SkillBox({
         {items.map((item, idx) => (
           <span
             key={idx}
-            className="flex items-center gap-1.5 font-mono px-2.5 py-1.5 text-xs lg:text-[13px] font-bold !bg-white/95 dark:!bg-[#11141d] !border !border-slate-200 dark:!border-white/[0.1] rounded-lg text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:!border-slate-400 dark:hover:!border-white/40 transition-colors cursor-default shadow-sm dark:shadow-none whitespace-nowrap"
+            className="flex items-center gap-1.5 font-mono px-2.5 py-1.5 text-xs lg:text-[13px] font-bold !bg-white/95 dark:!bg-[#131316] !border !border-slate-200 dark:!border-white/[0.1] rounded-lg text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:!border-slate-400 dark:hover:!border-white/40 transition-colors cursor-default shadow-sm dark:shadow-none whitespace-nowrap"
           >
             <GetSkillIcon name={item} />
             {item}
