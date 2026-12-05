@@ -15,7 +15,7 @@ export const MARQUEE_TECH = [
 ];
 
 // 3. SKILLS FALLBACKS
-export const SKILLS_DBMS = ["MongoDB", "MySQL"];
+export const SKILLS_DBMS = ["MongoDB", "MySQL","Redis"];
 export const SKILLS_TOOLS = ["Python", "Java", "C"];
 
 // 4. EDUCATION DATA
@@ -187,18 +187,25 @@ export const PORTFOLIO_DATA = {
     ]
   },
   skills: {
-    frontend: ["ReactJS", "UI/UX", "Front-end Web Developer", "HTML/CSS/JS"],
+    frontend: ["ReactJS", "UI/UX", "Front-end Web Developer", "HTML/CSS/JS","Tailwind CSS"],
     backend: ["Node.js", "FastAPI"],
-    ai: ["Git", "Github", "Vscode", "Gemini API", "Ollama", "AI Agents"],
+    ai: ["Git", "Github", "Vscode", "Cloud models", "Ollama", "RAG","AI Agents"],
     dbms: SKILLS_DBMS,
-    tools: SKILLS_TOOLS
+    tools: SKILLS_TOOLS,
+    security: [
+      "Secure Coding",
+      "Code Analysis",
+      "Authentication & Authorization",
+      "API Security",
+      "Rate Limiting",
+    ],
   },
   projects: [
     {
       title: "Stocx",
       description: "An intelligent, modern Inventory Management and POS Billing System designed to streamline business operations, automate data entry, and provide centralized tracking.",
       features: ["AI-Powered Inventory", "High-Speed POS", "CRM & Ledger", "Secure Analytics"],
-      stack: ["Flask", "MongoDB", "Tailwind CSS", "Authentication", "Gemini API"],
+      stack: ["Flask", "MongoDB", "Tailwind CSS", "Authentication", "Gemini Flash"],
       github: "https://github.com/Ram-1922/Stocx_AI-Powered-Retail-Business-Management-System", // UPDATE THESE LINKS
       live: "https://stocx-ai-powered-retail-business-t5p2.onrender.com"
     },
@@ -212,9 +219,9 @@ export const PORTFOLIO_DATA = {
     },
     {
       title: "PRISM",
-      description: "An automated frontend evaluation system leveraging pixel-based rendering and the Gemini API for intelligent scoring.",
+      description: "An automated frontend evaluation system leveraging pixel-based rendering and the Gemini Flash for intelligent scoring.",
       features: ["Pixel-Based Rendering", "Automated UI Comparison", "Intelligent Scoring"],
-      stack: ["Node.js", "Puppeteer", "Gemini API"],
+      stack: ["Node.js", "Puppeteer", "Gemini Flash"],
       github: "https://github.com/Ram-1922/Amypo_PRISM", // UPDATE THESE LINKS
       live: ""
     }

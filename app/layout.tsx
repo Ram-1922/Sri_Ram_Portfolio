@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nunito, Outfit, JetBrains_Mono } from "next/font/google";
+import { Nunito, Outfit, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Noise from "@/components/ui/Noise";
@@ -23,6 +23,12 @@ const jetBrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-handwriting",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Sri Ram M  Portfolio",
   description: "Full-Stack Developer, AI Enthusiast & Software Engineer",
@@ -36,7 +42,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${nunito.variable} ${outfit.variable} ${jetBrainsMono.variable}`}
+      className={`${nunito.variable} ${outfit.variable} ${jetBrainsMono.variable} ${caveat.variable}`}
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">

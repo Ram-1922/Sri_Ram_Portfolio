@@ -61,29 +61,31 @@ type CountryOption = {
   name: string;
   dialCode: string;
   placeholder: string;
+  minDigits: number;
+  maxDigits: number;
 };
 
 const COUNTRY_CODES: CountryOption[] = [
-  { iso: "IN", name: "India", dialCode: "+91", placeholder: "98765 43210" },
-  { iso: "US", name: "United States", dialCode: "+1", placeholder: "(555) 234-5678" },
-  { iso: "GB", name: "United Kingdom", dialCode: "+44", placeholder: "7700 900123" },
-  { iso: "AE", name: "UAE", dialCode: "+971", placeholder: "50 123 4567" },
-  { iso: "SG", name: "Singapore", dialCode: "+65", placeholder: "8123 4567" },
-  { iso: "CA", name: "Canada", dialCode: "+1", placeholder: "(416) 555-0198" },
-  { iso: "AU", name: "Australia", dialCode: "+61", placeholder: "412 345 678" },
-  { iso: "DE", name: "Germany", dialCode: "+49", placeholder: "151 23456789" },
-  { iso: "FR", name: "France", dialCode: "+33", placeholder: "6 12 34 56 78" },
-  { iso: "NL", name: "Netherlands", dialCode: "+31", placeholder: "6 12345678" },
-  { iso: "CH", name: "Switzerland", dialCode: "+41", placeholder: "78 123 45 67" },
-  { iso: "SE", name: "Sweden", dialCode: "+46", placeholder: "70 123 45 67" },
-  { iso: "IE", name: "Ireland", dialCode: "+353", placeholder: "85 123 4567" },
-  { iso: "JP", name: "Japan", dialCode: "+81", placeholder: "90 1234 5678" },
-  { iso: "KR", name: "South Korea", dialCode: "+82", placeholder: "10 1234 5678" },
-  { iso: "SA", name: "Saudi Arabia", dialCode: "+966", placeholder: "50 123 4567" },
-  { iso: "QA", name: "Qatar", dialCode: "+974", placeholder: "5512 3456" },
-  { iso: "MY", name: "Malaysia", dialCode: "+60", placeholder: "12 345 6789" },
-  { iso: "ID", name: "Indonesia", dialCode: "+62", placeholder: "812 3456 7890" },
-  { iso: "BR", name: "Brazil", dialCode: "+55", placeholder: "11 91234 5678" },
+  { iso: "IN", name: "India", dialCode: "+91", placeholder: "9876543210", minDigits: 10, maxDigits: 10 },
+  { iso: "US", name: "United States", dialCode: "+1", placeholder: "5552345678", minDigits: 10, maxDigits: 10 },
+  { iso: "GB", name: "United Kingdom", dialCode: "+44", placeholder: "7700900123", minDigits: 10, maxDigits: 10 },
+  { iso: "AE", name: "UAE", dialCode: "+971", placeholder: "501234567", minDigits: 9, maxDigits: 9 },
+  { iso: "SG", name: "Singapore", dialCode: "+65", placeholder: "81234567", minDigits: 8, maxDigits: 8 },
+  { iso: "CA", name: "Canada", dialCode: "+1", placeholder: "4165550198", minDigits: 10, maxDigits: 10 },
+  { iso: "AU", name: "Australia", dialCode: "+61", placeholder: "412345678", minDigits: 9, maxDigits: 9 },
+  { iso: "DE", name: "Germany", dialCode: "+49", placeholder: "15123456789", minDigits: 10, maxDigits: 11 },
+  { iso: "FR", name: "France", dialCode: "+33", placeholder: "612345678", minDigits: 9, maxDigits: 9 },
+  { iso: "NL", name: "Netherlands", dialCode: "+31", placeholder: "612345678", minDigits: 9, maxDigits: 9 },
+  { iso: "CH", name: "Switzerland", dialCode: "+41", placeholder: "781234567", minDigits: 9, maxDigits: 9 },
+  { iso: "SE", name: "Sweden", dialCode: "+46", placeholder: "701234567", minDigits: 7, maxDigits: 9 },
+  { iso: "IE", name: "Ireland", dialCode: "+353", placeholder: "851234567", minDigits: 7, maxDigits: 9 },
+  { iso: "JP", name: "Japan", dialCode: "+81", placeholder: "9012345678", minDigits: 9, maxDigits: 10 },
+  { iso: "KR", name: "South Korea", dialCode: "+82", placeholder: "1012345678", minDigits: 9, maxDigits: 10 },
+  { iso: "SA", name: "Saudi Arabia", dialCode: "+966", placeholder: "501234567", minDigits: 9, maxDigits: 9 },
+  { iso: "QA", name: "Qatar", dialCode: "+974", placeholder: "55123456", minDigits: 8, maxDigits: 8 },
+  { iso: "MY", name: "Malaysia", dialCode: "+60", placeholder: "123456789", minDigits: 9, maxDigits: 10 },
+  { iso: "ID", name: "Indonesia", dialCode: "+62", placeholder: "81234567890", minDigits: 9, maxDigits: 12 },
+  { iso: "BR", name: "Brazil", dialCode: "+55", placeholder: "11912345678", minDigits: 10, maxDigits: 11 },
 ];
 
 function CountryFlag({ iso }: { iso: string }) {
@@ -334,6 +336,7 @@ export default function ExperienceContact() {
   const [showHologram, setShowHologram] = useState(false);
   const [copiedKey, setCopiedKey] = useState<"email" | "phone" | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const storageReadyRef = useRef(false);
   const geoPromiseRef = useRef<Promise<VisitorGeo> | null>(null);
   const countryDropdownRef = useRef<HTMLDivElement>(null);
@@ -342,6 +345,18 @@ export default function ExperienceContact() {
     () => COUNTRY_CODES.find((c) => c.iso === countryIso) ?? COUNTRY_CODES[0],
     [countryIso]
   );
+
+  const phoneDigits = phone.replace(/\D/g, "");
+  const hasPhone = phoneDigits.length > 0;
+  const isPhoneValid =
+    !hasPhone ||
+    (phoneDigits.length >= selectedCountry.minDigits &&
+      phoneDigits.length <= selectedCountry.maxDigits);
+  const isPhoneComplete = hasPhone && isPhoneValid;
+  const expectedDigitLabel =
+    selectedCountry.minDigits === selectedCountry.maxDigits
+      ? `${selectedCountry.maxDigits}`
+      : `${selectedCountry.minDigits}-${selectedCountry.maxDigits}`;
 
   const filteredCountries = useMemo(() => {
     const q = countryQuery.trim().toLowerCase();
@@ -365,12 +380,16 @@ export default function ExperienceContact() {
           phone?: string;
           countryIso?: string;
         };
+        const loadedCountry =
+          COUNTRY_CODES.find((c) => c.iso === parsed.countryIso) ?? COUNTRY_CODES[0];
         if (parsed.name) setName(parsed.name);
         if (parsed.email) setEmail(parsed.email);
-        if (parsed.phone) setPhone(parsed.phone);
         if (parsed.countryIso && COUNTRY_CODES.some((c) => c.iso === parsed.countryIso)) {
           setCountryIso(parsed.countryIso);
           hasSavedCountry = true;
+        }
+        if (parsed.phone) {
+          setPhone(parsed.phone.replace(/\D/g, "").slice(0, loadedCountry.maxDigits));
         }
       }
     } catch {
@@ -457,10 +476,10 @@ export default function ExperienceContact() {
     let score = 0;
     if (name.trim().length > 1) score += 30;
     if (email.trim().includes("@")) score += 30;
-    if (phone.trim().length > 5) score += 10;
+    if (isPhoneComplete) score += 10;
     if (message.trim().length > 4) score += 30;
     return Math.min(100, score);
-  }, [name, email, phone, message]);
+  }, [name, email, isPhoneComplete, message]);
 
   const handleCopy = (key: "email" | "phone", val: string) => {
     navigator.clipboard?.writeText(val);
@@ -471,7 +490,14 @@ export default function ExperienceContact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
+    if (hasPhone && !isPhoneValid) {
+      setPhoneError(
+        `Enter ${expectedDigitLabel} digits for ${selectedCountry.name} (${selectedCountry.dialCode}).`
+      );
+      return;
+    }
 
+    setPhoneError(null);
     setCountryOpen(false);
     setErrorMsg(null);
     setStatus("transmitting");
@@ -481,11 +507,8 @@ export default function ExperienceContact() {
     try {
       const geo = await (geoPromiseRef.current ?? fetchVisitorGeo());
       const location = geo.location || "Unavailable";
-      const trimmedPhone = phone.trim();
-      const formattedPhone = trimmedPhone
-        ? trimmedPhone.startsWith("+")
-          ? trimmedPhone
-          : `${selectedCountry.dialCode} ${trimmedPhone}`
+      const formattedPhone = hasPhone
+        ? `${selectedCountry.dialCode} ${phoneDigits}`
         : "";
 
       const [res] = await Promise.all([
@@ -770,7 +793,11 @@ export default function ExperienceContact() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.4, delay: 0.15 }}
-                      className={`relative rounded-xl bg-slate-100/90 dark:bg-[#05070b] border border-slate-300/90 dark:border-white/10 focus-within:border-blue-500 dark:focus-within:border-sky-400 transition-colors ${
+                      className={`relative rounded-xl bg-slate-100/90 dark:bg-[#05070b] border transition-colors ${
+                        phoneError
+                          ? "border-rose-500 dark:border-rose-400"
+                          : "border-slate-300/90 dark:border-white/10 focus-within:border-blue-500 dark:focus-within:border-sky-400"
+                      } ${
                         countryOpen ? "z-30 border-blue-500 dark:border-sky-400" : "z-10"
                       }`}
                     >
@@ -781,18 +808,20 @@ export default function ExperienceContact() {
                         </span>
                         <span
                           className={
-                            phone.trim().length > 5
+                            phoneError || (hasPhone && !isPhoneValid && focusedField !== "phone")
+                              ? "text-rose-500 dark:text-rose-400"
+                              : isPhoneComplete
                               ? "text-emerald-500"
                               : focusedField === "phone" || countryOpen
                               ? "text-sky-500 animate-pulse"
                               : ""
                           }
                         >
-                          {phone.trim().length > 5
-                            ? "ADDED"
-                            : focusedField === "phone" || countryOpen
-                            ? "TYPING"
-                            : "OPTIONAL"}
+                          {isPhoneComplete
+                            ? `VERIFIED (${phoneDigits.length}/${expectedDigitLabel})`
+                            : hasPhone || focusedField === "phone" || countryOpen
+                            ? `${phoneDigits.length}/${expectedDigitLabel} DIGITS`
+                            : `OPTIONAL · ${expectedDigitLabel} DIGITS`}
                         </span>
                       </div>
 
@@ -818,14 +847,30 @@ export default function ExperienceContact() {
 
                         <input
                           type="tel"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          maxLength={selectedCountry.maxDigits}
                           value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
+                          onChange={(e) => {
+                            const nextDigits = e.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, selectedCountry.maxDigits);
+                            setPhone(nextDigits);
+                            if (phoneError) setPhoneError(null);
+                          }}
                           onFocus={() => setFocusedField("phone")}
                           onBlur={() => setFocusedField(null)}
+                          aria-invalid={Boolean(phoneError)}
                           placeholder={selectedCountry.placeholder}
                           className="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none select-text"
                         />
                       </div>
+
+                      {phoneError && (
+                        <p className="px-3.5 pb-2.5 -mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                          {phoneError}
+                        </p>
+                      )}
 
                       {/* Clipped laser bottom underline */}
                       <div className="pointer-events-none absolute inset-0 rounded-xl overflow-hidden">
@@ -879,6 +924,10 @@ export default function ExperienceContact() {
                                       aria-selected={isSelected}
                                       onClick={() => {
                                         setCountryIso(c.iso);
+                                        setPhone((prev) =>
+                                          prev.replace(/\D/g, "").slice(0, c.maxDigits)
+                                        );
+                                        setPhoneError(null);
                                         setCountryOpen(false);
                                         setCountryQuery("");
                                       }}

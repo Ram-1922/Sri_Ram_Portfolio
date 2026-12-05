@@ -54,6 +54,7 @@ body {
 /* Typography Classes */
 .font-heading { font-family: var(--font-outfit), sans-serif; }
 .font-mono { font-family: var(--font-mono), monospace; }
+.font-handwriting { font-family: var(--font-handwriting), cursive; }
 
 ::selection {
   background-color: rgba(59, 130, 246, 0.3);
@@ -64,6 +65,7 @@ body {
 @theme inline {
  --font-heading: var(--font-outfit);
  --font-sans: var(--font-nunito);
+ --font-handwriting: var(--font-handwriting);
  --color-ring: var(--ring);
  --color-input: var(--input);
  --color-border: var(--border);
@@ -1039,6 +1041,97 @@ body {
   background: rgba(132, 0, 255, 0.2);
   border-radius: 50%;
   z-index: -1;
+}
+
+/* Tactile 3D Mechanical Keyboard Keycap Cards (#skills Bento Keycaps) */
+.magic-bento-card.keycap-card,
+.keycap-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+  border-radius: 1.15rem 1.15rem 1.45rem 1.45rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 80%, #eef2f7 100%);
+  border: 1.5px solid #cbd5e1;
+  box-shadow:
+    0 6px 0 #94a3b8,
+    0 9px 0 2px rgba(15, 23, 42, 0.09),
+    0 16px 26px -6px rgba(15, 23, 42, 0.16),
+    inset 5px 0 0 rgba(226, 232, 240, 0.85),
+    inset -5px 0 0 rgba(226, 232, 240, 0.85),
+    inset 0 2px 0 #ffffff,
+    inset 0 -9px 0 #dbe4f0;
+  transform: translateY(0);
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.magic-bento-card.keycap-card:hover,
+.keycap-card:hover {
+  transform: translateY(4px);
+  border-color: #94a3b8;
+  box-shadow:
+    0 2px 0 #94a3b8,
+    0 4px 0 2px rgba(15, 23, 42, 0.1),
+    0 7px 14px -2px rgba(15, 23, 42, 0.14),
+    inset 5px 0 0 rgba(226, 232, 240, 0.8),
+    inset -5px 0 0 rgba(226, 232, 240, 0.8),
+    inset 0 2px 0 #ffffff,
+    inset 0 -7px 0 #dbe4f0;
+}
+
+.magic-bento-card.keycap-card:active,
+.keycap-card:active {
+  transform: translateY(6px);
+  box-shadow:
+    0 0 0 #94a3b8,
+    0 1.5px 0 2px rgba(15, 23, 42, 0.12),
+    inset 5px 0 0 rgba(203, 213, 225, 0.85),
+    inset -5px 0 0 rgba(203, 213, 225, 0.85),
+    inset 0 -6px 0 #cbd5e1;
+}
+
+.dark .magic-bento-card.keycap-card,
+.dark .keycap-card {
+  background: linear-gradient(180deg, #272e40 0%, #1b2030 78%, #141824 100%);
+  border: 1.5px solid #475569;
+  box-shadow:
+    0 6px 0 #334155,
+    0 9px 0 1.5px rgba(148, 163, 184, 0.16),
+    0 16px 28px -4px rgba(0, 0, 0, 0.88),
+    inset 5px 0 0 rgba(10, 14, 24, 0.52),
+    inset -5px 0 0 rgba(10, 14, 24, 0.52),
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -9px 0 #0f131f;
+}
+
+.dark .magic-bento-card.keycap-card:hover,
+.dark .keycap-card:hover {
+  transform: translateY(4px);
+  border-color: #64748b;
+  box-shadow:
+    0 2px 0 #334155,
+    0 4px 0 1.5px rgba(148, 163, 184, 0.2),
+    0 8px 18px -2px rgba(56, 189, 248, 0.22),
+    inset 5px 0 0 rgba(10, 14, 24, 0.48),
+    inset -5px 0 0 rgba(10, 14, 24, 0.48),
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -7px 0 #0f131f;
+}
+
+.dark .magic-bento-card.keycap-card:active,
+.dark .keycap-card:active {
+  transform: translateY(6px);
+  box-shadow:
+    0 0 0 #334155,
+    0 1.5px 0 1.5px rgba(148, 163, 184, 0.22),
+    inset 5px 0 0 rgba(8, 10, 16, 0.72),
+    inset -5px 0 0 rgba(8, 10, 16, 0.72),
+    inset 0 -6px 0 #0b0e17;
 }
 
 .global-spotlight {
