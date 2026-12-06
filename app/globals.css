@@ -1222,3 +1222,53 @@ body {
   will-change: transform, opacity;
   animation: contactDotPulse 1.8s ease-in-out infinite;
 }
+
+@keyframes cursorClickBurst {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(-50%, -50%, 0) scale(0.2);
+  }
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.6);
+  }
+}
+
+.cursor-click-burst {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(37, 99, 235, 0.85);
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.2) 0%,
+    rgba(56, 189, 248, 0.08) 55%,
+    transparent 76%
+  );
+  box-shadow: 0 0 8px 1px rgba(56, 189, 248, 0.35);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: cursorClickBurst 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dark .cursor-click-burst {
+  border-color: rgba(56, 189, 248, 0.92);
+  box-shadow: 0 0 10px 1.5px rgba(56, 189, 248, 0.42);
+}
+
+.cursor-hand-svg {
+  transform: rotate(-8deg) scale(1);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursor-hand-svg[data-action="true"] {
+  transform: rotate(-14deg) scale(1.06);
+}
+
+.cursor-hand-svg[data-pressed="true"] {
+  transform: translate3d(0, 2px, 0) rotate(-18deg) scale(0.9);
+}

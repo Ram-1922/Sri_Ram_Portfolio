@@ -30,9 +30,10 @@ export default function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState<CursorMode>("default");
-  const [pressed, setPressed] = useState(false);
 
   const cursorRef = useRef<HTMLDivElement>(null);
+  const handSvgRef = useRef<SVGSVGElement>(null);
+  const burstLayerRef = useRef<HTMLDivElement>(null);
   const visibleRef = useRef(false);
   const modeRef = useRef<CursorMode>("default");
 
@@ -63,6 +64,28 @@ export default function CustomCursor() {
   useEffect(() => {
     if (!enabled) return;
 
+    const setPressedDom = (isDown: boolean) => {
+      if (handSvgRef.current) {
+        handSvgRef.current.dataset.pressed = isDown ? "true" : "false";
+      }
+    };
+
+    const spawnClickBurst = (x: number, y: number) => {
+      const container = burstLayerRef.current;
+      if (!container) return;
+
+      const ring = document.createElement("span");
+      ring.className = "cursor-click-burst";
+      // Anchor at the center pad of the pointing finger
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y + 3}px`;
+      container.appendChild(ring);
+
+      const cleanup = () => ring.remove();
+      ring.addEventListener("animationend", cleanup, { once: true });
+      window.setTimeout(cleanup, 360);
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
 
@@ -85,25 +108,26 @@ export default function CustomCursor() {
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      setPressed(true);
+      setPressedDom(true);
+      spawnClickBurst(e.clientX, e.clientY);
     };
 
     const onPointerUp = () => {
-      setPressed(false);
+      setPressedDom(false);
     };
 
     const onMouseLeaveWindow = (e: MouseEvent) => {
       if (e.relatedTarget === null) {
         visibleRef.current = false;
         setVisible(false);
-        setPressed(false);
+        setPressedDom(false);
       }
     };
 
     const onBlur = () => {
       visibleRef.current = false;
       setVisible(false);
-      setPressed(false);
+      setPressedDom(false);
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -133,6 +157,9 @@ export default function CustomCursor() {
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
+      {/* Imperative zero-re-render layer for instant click ripples */}
+      <div ref={burstLayerRef} className="fixed inset-0 pointer-events-none" />
+
       <div
         ref={cursorRef}
         className="fixed top-0 left-0 will-change-transform"
@@ -141,39 +168,21 @@ export default function CustomCursor() {
         {mode === "text" ? (
           /* Clean terminal I-beam inside text inputs */
           <div className="-translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-            <div
-              className={`w-[2.5px] h-5 rounded-full bg-blue-600 dark:bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)] transition-transform duration-100 ${
-                pressed ? "scale-90" : "scale-100"
-              }`}
-            />
+            <div className="w-[2.5px] h-5 rounded-full bg-blue-600 dark:bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)]" />
           </div>
         ) : (
           /* Pointing Finger / Tactile Hand Cursor (hotspot anchored at fingertip 10px, 3px) */
           <div className="relative" style={{ transform: "translate(-10px, -3px)" }}>
-            {/* Fingertip tap halo on interactive keycaps/buttons & click */}
-            <span
-              className={`absolute left-[10px] top-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-200 ${
-                pressed
-                  ? "w-7 h-7 border-2 border-sky-400 bg-sky-400/20 opacity-100"
-                  : isAction
-                  ? "w-5 h-5 border border-sky-400/75 bg-sky-400/15 opacity-95"
-                  : "w-2 h-2 opacity-0"
-              }`}
-            />
-
             <svg
+              ref={handSvgRef}
               width="32"
               height="32"
               viewBox="0 0 32 32"
               fill="none"
+              data-action={isAction ? "true" : "false"}
+              data-pressed="false"
               style={{ transformOrigin: "10px 3px" }}
-              className={`drop-shadow-[0_3px_8px_rgba(2,6,23,0.35)] dark:drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)] transition-transform duration-150 ease-out ${
-                pressed
-                  ? "translate-y-[2px] -rotate-[18deg] scale-[0.9]"
-                  : isAction
-                  ? "-rotate-[14deg] scale-[1.06]"
-                  : "-rotate-[8deg] scale-100"
-              }`}
+              className="cursor-hand-svg drop-shadow-[0_3px_8px_rgba(2,6,23,0.35)] dark:drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
             >
               {/* Hand Silhouette */}
               <path
@@ -196,7 +205,7 @@ export default function CustomCursor() {
               <path
                 d="M9.1 4.9C9.1 4.0 11.1 4.0 11.1 4.9"
                 className={`transition-colors duration-150 ${
-                  isAction || pressed
+                  isAction
                     ? "stroke-blue-600 dark:stroke-sky-500"
                     : "stroke-sky-500/70 dark:stroke-sky-500/75"
                 }`}
@@ -208,7 +217,7 @@ export default function CustomCursor() {
               <path
                 d="M11.2 25.6H17.8"
                 className={`transition-colors duration-150 ${
-                  isAction || pressed
+                  isAction
                     ? "stroke-blue-600 dark:stroke-sky-500"
                     : "stroke-slate-400 dark:stroke-slate-500"
                 }`}

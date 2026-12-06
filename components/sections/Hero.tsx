@@ -409,10 +409,10 @@ export default function Hero() {
                   alt={name}
                   width={2557}
                   height={3840}
-                  quality={82}
+                  quality={95}
                   priority
                   fetchPriority="high"
-                  sizes="(max-width: 640px) 360px, (max-width: 1023px) 450px, 540px"
+                  sizes="(max-width: 640px) 440px, (max-width: 1023px) 600px, 1080px"
                   className="hero-scroll-zoom w-full h-full object-contain will-change-transform drop-shadow-xl dark:drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)] pointer-events-auto"
                 />
               </div>

@@ -378,57 +378,59 @@ export default function HologramResume({ speed = 420, startDelay = 950, classNam
         {heading && <div className="hr-heading">{heading}</div>}
 
         {/* Left (on desktop): Projection Console & 3D Keycap Controls */}
-        <div className="hr-right">
-          <IosCard
-            tiltStrength={1.6}
-            slantDirection="left"
-            scrollSlant={false}
-            className="w-full rounded-[1.75rem] p-6 sm:p-7 flex flex-col gap-5 font-mono relative z-10"
-          >
-            <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3 relative z-10">
-              <span className="text-xs font-bold tracking-widest text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-blue-700 dark:text-blue-400" />
-                HOLO CONSOLE
-              </span>
-              <span className="text-[11px] font-bold tracking-wider text-blue-700 dark:text-sky-400">
-                {done ? "SYNC 100%" : `STREAM ${pct}%`}
-              </span>
-            </div>
-
-            <div className="space-y-2 relative z-10">
-              <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-800 via-blue-500 to-sky-400 transition-all duration-150"
-                  style={{ width: `${pct}%` }}
-                />
+        <div className="hr-console-track">
+          <div className="hr-right">
+            <IosCard
+              tiltStrength={1.6}
+              slantDirection="left"
+              scrollSlant={false}
+              className="w-full rounded-[1.75rem] p-6 sm:p-7 flex flex-col gap-5 font-mono relative z-10"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3 relative z-10">
+                <span className="text-xs font-bold tracking-widest text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                  <Terminal className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                  HOLO CONSOLE
+                </span>
+                <span className="text-[11px] font-bold tracking-wider text-blue-700 dark:text-sky-400">
+                  {done ? "SYNC 100%" : `STREAM ${pct}%`}
+                </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Live holographic A4 resume feed. Fast-forward the stream or download a verified PDF copy.
-              </p>
-            </div>
 
-            <div className="hr-btns relative z-10">
-              <button
-                type="button"
-                className={`keycap-btn w-full flex items-center justify-center gap-2.5 px-4 py-2.5 font-mono text-xs font-bold ${
-                  done ? "keycap-muted opacity-60 cursor-default" : "keycap-sky"
-                }`}
-                onClick={skip}
-                disabled={done}
-              >
-                <FastForward className="w-3.5 h-3.5" />
-                Skip typing
-              </button>
-              <a
-                href="/Sri_Ram_M.pdf"
-                download
-                className="keycap-btn keycap-primary w-full flex items-center justify-center gap-2.5 px-5 py-2.5 font-mono text-xs font-bold"
-              >
-                <Download className="w-3.5 h-3.5 text-blue-400 dark:text-blue-600" />
-                Download Resume
-              </a>
-            </div>
-          </IosCard>
+              <div className="space-y-2 relative z-10">
+                <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-blue-800 via-blue-500 to-sky-400 transition-all duration-150"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Live holographic A4 resume feed. Fast-forward the stream or download a verified PDF copy.
+                </p>
+              </div>
+
+              <div className="hr-btns relative z-10">
+                <button
+                  type="button"
+                  className={`keycap-btn w-full flex items-center justify-center gap-2.5 px-4 py-2.5 font-mono text-xs font-bold ${
+                    done ? "keycap-muted opacity-60 cursor-default" : "keycap-sky"
+                  }`}
+                  onClick={skip}
+                  disabled={done}
+                >
+                  <FastForward className="w-3.5 h-3.5" />
+                  Skip typing
+                </button>
+                <a
+                  href="/Sri_Ram_M.pdf"
+                  download
+                  className="keycap-btn keycap-primary w-full flex items-center justify-center gap-2.5 px-5 py-2.5 font-mono text-xs font-bold"
+                >
+                  <Download className="w-3.5 h-3.5 text-blue-400 dark:text-blue-600" />
+                  Download Resume
+                </a>
+              </div>
+            </IosCard>
+          </div>
         </div>
       </div>
 
@@ -532,6 +534,9 @@ const CSS = `
 .hr-sidebar{
   display:contents;
 }
+.hr-console-track{
+  display:contents;
+}
 .hr-heading{
   order:1;width:100%;position:relative;z-index:2;
 }
@@ -555,13 +560,27 @@ const CSS = `
     flex-direction:column;
     grid-column:1;
     grid-row:1;
+    align-self:stretch;
+    height:100%;
+    padding-bottom:136px;
+    width:100%;
+    position:relative;
+    z-index:10;
+  }
+  .hr-console-track{
+    display:block;
+    flex:1 1 auto;
+    min-height:0;
+  }
+  .hr-heading{order:0}
+  .hr-right{
+    order:0;
+    max-width:none;
+    margin-top:24px;
     position:sticky;
     top:8rem;
     z-index:10;
-    width:100%;
   }
-  .hr-heading{order:0}
-  .hr-right{order:0;max-width:none;margin-top:24px}
   .hr-left{order:0;grid-column:2;grid-row:1;justify-self:end;max-width:690px}
 }
 @media (min-width:1280px){
