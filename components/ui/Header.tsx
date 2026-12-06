@@ -78,37 +78,57 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Track active section smoothly while scrolling
+  // Track active section accurately across tall sticky & dynamically mounted sections
   useEffect(() => {
-    const sectionIds = ["hero", "skills", "projects", "education", "experience", "achievements", "resume-contact"];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    const sectionIds = [
+      "hero",
+      "skills",
+      "projects",
+      "education",
+      "experience",
+      "achievements",
+      "resume-contact",
+    ];
+    let rafId: number | null = null;
 
-    if (!elements.length) return;
+    const updateActiveSection = () => {
+      rafId = null;
+      const anchorY = window.innerHeight * 0.35;
+      let currentId: string | null = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0) {
-          const id = visible[0].target.id;
-          if (id === "hero") {
-            setActiveSection(null);
-          } else if (id === "experience") {
-            setActiveSection("education");
-          } else {
-            setActiveSection(id);
-          }
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= anchorY) {
+          currentId = id;
         }
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0.05, 0.2, 0.5] }
-    );
+      }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      const mapped =
+        currentId === "hero" || currentId === null
+          ? null
+          : currentId === "experience"
+          ? "education"
+          : currentId;
+
+      setActiveSection((prev) => (prev === mapped ? prev : mapped));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
   }, []);
 
   const scrollTo = (id: string) => {
