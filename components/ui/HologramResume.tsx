@@ -248,7 +248,7 @@ type Props = {
 const GLASS_PAD_X = 16;
 
 export default function HologramResume({ speed = 420, startDelay = 950, className, heading }: Props) {
-  const { node, total } = useMemo(buildResume, []);
+  const { node, total } = useMemo(() => buildResume(), []);
 
   const [inView, setInView] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -282,10 +282,9 @@ export default function HologramResume({ speed = 420, startDelay = 950, classNam
   useEffect(() => {
     if (!inView) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setCursor(total);
-      return;
+      rafRef.current = requestAnimationFrame(() => setCursor(total));
+      return () => cancelAnimationFrame(rafRef.current);
     }
-    setCursor(0);
     let startT: number | null = null;
     let last = -1;
     const tick = (now: number) => {

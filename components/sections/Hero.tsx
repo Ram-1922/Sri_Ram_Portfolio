@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { PORTFOLIO_DATA, HERO_ROLES } from "@/data";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Terminal, FileUser, FolderOpenDot } from "lucide-react";
 import gsap from "gsap";
@@ -17,12 +17,23 @@ gsap.registerPlugin(ScrollTrigger);
 
 const LightRays = dynamic(() => import("@/components/ui/LightRays"), { ssr: false });
 
+const emptySubscribe = () => () => {};
+const subscribeDesktop = (onChange: () => void) => {
+  const mq = window.matchMedia("(min-width: 1024px)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+
 export default function Hero() {
   const { name, intro, status } = PORTFOLIO_DATA.hero;
   const firstName = name.replace(/\s+M$/i, "");
   const [roleIndex, setRoleIndex] = useState(0);
-  const [mounted, setMounted] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => false
+  );
   const [introDone, setIntroDone] = useState(false);
   const { resolvedTheme } = useTheme();
 
@@ -31,8 +42,6 @@ export default function Hero() {
   const parallaxLayerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMounted(true);
-    setIsDesktop(window.innerWidth >= 1024);
     const interval = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % HERO_ROLES.length);
     }, 3000);
@@ -154,24 +163,34 @@ export default function Hero() {
           const yTo = gsap.quickTo(parallaxLayerRef.current, "y", { duration: 0.6, ease: "power3.out" });
 
           const sectionEl = heroSectionRef.current;
+          let cachedRect: DOMRect | null = null;
+          const refreshRect = () => {
+            cachedRect = sectionEl.getBoundingClientRect();
+          };
           const handlePointerMove = (e: PointerEvent) => {
-            const rect = sectionEl.getBoundingClientRect();
-            const relX = (e.clientX - rect.left) / rect.width - 0.5;
-            const relY = (e.clientY - rect.top) / rect.height - 0.5;
+            const rect = cachedRect ?? sectionEl.getBoundingClientRect();
+            cachedRect = rect;
+            const relX = (e.clientX - rect.left) / (rect.width || 1) - 0.5;
+            const relY = (e.clientY - rect.top) / (rect.height || 1) - 0.5;
             xTo(relX * 22);
             yTo(relY * 16);
           };
           const handlePointerLeave = () => {
+            cachedRect = null;
             xTo(0);
             yTo(0);
           };
 
+          sectionEl.addEventListener("pointerenter", refreshRect);
           sectionEl.addEventListener("pointermove", handlePointerMove);
           sectionEl.addEventListener("pointerleave", handlePointerLeave);
+          window.addEventListener("resize", refreshRect, { passive: true });
 
           return () => {
+            sectionEl.removeEventListener("pointerenter", refreshRect);
             sectionEl.removeEventListener("pointermove", handlePointerMove);
             sectionEl.removeEventListener("pointerleave", handlePointerLeave);
+            window.removeEventListener("resize", refreshRect);
           };
         }
       });
@@ -390,10 +409,10 @@ export default function Hero() {
                   alt={name}
                   width={2557}
                   height={3840}
-                  quality={95}
+                  quality={82}
                   priority
                   fetchPriority="high"
-                  sizes="(max-width: 640px) 440px, (max-width: 1023px) 600px, 1080px"
+                  sizes="(max-width: 640px) 360px, (max-width: 1023px) 450px, 540px"
                   className="hero-scroll-zoom w-full h-full object-contain will-change-transform drop-shadow-xl dark:drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)] pointer-events-auto"
                 />
               </div>

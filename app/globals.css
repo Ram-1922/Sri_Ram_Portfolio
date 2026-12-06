@@ -1185,6 +1185,13 @@ body {
   animation: terminalCursorBlink 0.9s linear infinite;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
 @keyframes roleSlideIn {
   from {
     opacity: 0;

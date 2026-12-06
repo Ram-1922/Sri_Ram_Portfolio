@@ -100,9 +100,10 @@ export default function Marquee() {
   const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`);
 
   useAnimationFrame((t, delta) => {
-    let moveBy = -0.005 * delta; 
+    if (document.hidden || document.documentElement.dataset.introActive === "true") return;
+    let moveBy = -0.005 * Math.min(delta, 50);
     if (isHovered) {
-      moveBy = -0.0026 * delta; 
+      moveBy = -0.0026 * Math.min(delta, 50);
     }
     baseX.set(baseX.get() + moveBy);
   });

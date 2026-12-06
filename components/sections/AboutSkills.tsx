@@ -316,7 +316,7 @@ export default function AboutSkills() {
 
               <div className="flex items-center gap-3">
                 <p className="font-mono text-xs sm:text-sm uppercase tracking-wider font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
-                  // ABOUT_ME.md
+                  {"// ABOUT_ME.md"}
                 </p>
                 <div className="flex gap-1.5">
                   <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-400 shadow-sm" />

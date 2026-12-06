@@ -18,13 +18,15 @@ export function ThemeTransitionOverlay({
   onComplete,
 }: ThemeTransitionOverlayProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const blackoutRef = useRef<HTMLDivElement>(null);
   const brightFlashRef = useRef<HTMLDivElement>(null);
 
   const applyThemeRef = useRef(onApplyTheme);
   const completeRef = useRef(onComplete);
-  applyThemeRef.current = onApplyTheme;
-  completeRef.current = onComplete;
+
+  useEffect(() => {
+    applyThemeRef.current = onApplyTheme;
+    completeRef.current = onComplete;
+  }, [onApplyTheme, onComplete]);
 
   useEffect(() => {
     if (!mode || !rootRef.current) return;
@@ -32,11 +34,10 @@ export function ThemeTransitionOverlay({
     const existingRays = document.querySelector<HTMLElement>(".hero-light-rays");
 
     const ctx = gsap.context(() => {
-      const blackout = blackoutRef.current;
       const brightFlash = brightFlashRef.current;
-      if (!blackout || !brightFlash) return;
+      if (!brightFlash) return;
 
-      gsap.set([blackout, brightFlash], { opacity: 0 });
+      gsap.set(brightFlash, { opacity: 0 });
 
       const tl = gsap.timeline({
         onComplete: () => {
@@ -49,37 +50,30 @@ export function ThemeTransitionOverlay({
       });
 
       if (mode === "to-dark") {
-        // LIGHT -> DARK: Smooth, realistic voltage-sag brownout -> Powercut -> Hold -> Soft dark reveal
+        // LIGHT -> DARK: Exact same bright illumination wash + two-stage LightRays flare as Dark -> Light
         tl
-          // Gentle brownout sag 1
-          .to(blackout, { opacity: 0.42, duration: 0.2, ease: "sine.inOut" })
-          .to(blackout, { opacity: 0.1, duration: 0.16, ease: "sine.out" })
-
-          // Deeper brownout sag 2
-          .to(blackout, { opacity: 0.72, duration: 0.22, ease: "sine.inOut" })
-          .to(blackout, { opacity: 0.3, duration: 0.16, ease: "sine.out" })
-
-          // Smooth weighted power-down into full blackout
-          .to(blackout, { opacity: 0.96, duration: 0.4, ease: "power2.inOut" })
-
-          // Realistic blackout pause & switch to Dark Theme behind the veil
-          .call(() => applyThemeRef.current(), undefined, "+=0.14")
-          .to({}, { duration: 0.24 })
-
-          // Softly lift blackout to reveal Dark Theme & let existing LightRays blink on
+          .to(brightFlash, { opacity: 0.96, duration: 0.42, ease: "power2.inOut" })
+          .call(() => applyThemeRef.current(), undefined, "+=0.1")
+          .to({}, { duration: 0.2 })
           .call(() => {
             const mountedRays = document.querySelector<HTMLElement>(".hero-light-rays");
             if (mountedRays) {
               gsap
-                .timeline()
-                .fromTo(mountedRays, { opacity: 0 }, { opacity: 0.85, duration: 0.18, ease: "sine.out" })
-                .to(mountedRays, { opacity: 0.2, duration: 0.14, ease: "sine.inOut" })
-                .to(mountedRays, { opacity: 1, duration: 0.38, ease: "power2.out" });
+                .timeline({
+                  onComplete: () => {
+                    gsap.set(mountedRays, { clearProps: "opacity,filter" });
+                  },
+                })
+                .to(mountedRays, { opacity: 0.14, duration: 0.14, ease: "sine.inOut" })
+                .to(mountedRays, { opacity: 1, filter: "brightness(1.35)", duration: 0.16, ease: "sine.out" })
+                .to({}, { duration: 0.12 })
+                .to(mountedRays, { opacity: 0.1, filter: "brightness(1)", duration: 0.14, ease: "sine.inOut" })
+                .to(mountedRays, { opacity: 1, filter: "brightness(1.7)", duration: 0.22, ease: "power2.out" });
             }
           })
-          .to(blackout, { opacity: 0, duration: 0.65, ease: "power2.out" });
+          .to(brightFlash, { opacity: 0, duration: 0.65, ease: "power2.out" });
       } else {
-        // DARK -> LIGHT: Blink ONLY the existing Hero LightRays -> Smooth bright illumination -> Light theme reveal
+        // DARK -> LIGHT: Blink existing Hero LightRays -> Smooth bright illumination -> Light theme reveal
         if (existingRays) {
           tl
             // Existing LightRays blink 1
@@ -118,18 +112,7 @@ export function ThemeTransitionOverlay({
       aria-hidden="true"
       className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden"
     >
-      {/* Smooth Powercut Veil (Light -> Dark) */}
-      <div
-        ref={blackoutRef}
-        className="absolute inset-0 opacity-0 will-change-[opacity]"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 0%, rgba(8,10,16,0.92) 0%, rgba(3,4,8,0.98) 70%, #010204 100%)",
-          backdropFilter: "brightness(0.45)",
-        }}
-      />
-
-      {/* Clean Bright Illumination Veil (Dark -> Light) */}
+      {/* Clean Bright Illumination Veil */}
       <div
         ref={brightFlashRef}
         className="absolute inset-0 bg-white opacity-0 will-change-[opacity]"

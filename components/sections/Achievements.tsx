@@ -32,7 +32,7 @@ export default function Achievements() {
             <span>Achievements<span className="text-blue-400">.</span></span>
           </h2>
           <p className="font-mono select-none text-xs sm:text-sm uppercase tracking-widest font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-300">
-            // Milestones_&_Honors
+            {"// Milestones_&_Honors"}
           </p>
           <p className="text-base select-none sm:text-lg lg:text-xl text-slate-300 dark:text-slate-200 font-medium leading-relaxed">
             A chronological timeline of competition victories, hackathon milestones, and continuous technical growth.

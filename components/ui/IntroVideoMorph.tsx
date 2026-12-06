@@ -82,6 +82,7 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
     if (hasRevealedSite.current) return;
     hasRevealedSite.current = true;
     document.body.style.overflow = "";
+    delete document.documentElement.dataset.introActive;
     window.dispatchEvent(new CustomEvent(INTRO_COMPLETE_EVENT));
   };
 
@@ -127,28 +128,42 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
     setPhase("morphing");
   };
 
-  // Bypass automatically if opened directly at a deep anchor; lock scroll during intro
+  // Bypass automatically if opened directly at a deep anchor, slow/data-saver link, or reduced motion; lock scroll during intro
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.scrollY > 180) {
-      finishImmediately();
-      return;
-    }
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const conn = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    const isSlowOrSaveData =
+      Boolean(conn?.saveData) ||
+      conn?.effectiveType === "slow-2g" ||
+      conn?.effectiveType === "2g";
 
-    if (window.innerWidth < 768) {
-      setVideoSrc("/logo-intro-mobile.mp4");
+    if (window.scrollY > 180 || prefersReduced || isSlowOrSaveData) {
+      const skipId = window.requestAnimationFrame(() => finishImmediately());
+      return () => window.cancelAnimationFrame(skipId);
     }
 
     document.body.style.overflow = "hidden";
-    setPortalReady(true);
+    document.documentElement.dataset.introActive = "true";
 
-    // Stall guard: if slow network leaves video unbuffered at frame 0 after 1.8s, transition smoothly via morph
+    const mountId = window.requestAnimationFrame(() => {
+      if (window.innerWidth < 768) {
+        setVideoSrc("/logo-intro-mobile.mp4");
+      }
+      setPortalReady(true);
+    });
+
+    // Stall guard: if slow network leaves video unbuffered at frame 0 after 1.2s, transition smoothly via morph
     const stallTimer = setTimeout(() => {
       const vid = videoRef.current;
-      if (!hasTriggeredMorph.current && (!vid || (vid.currentTime < 0.05 && vid.readyState < 3))) {
+      if (!hasTriggeredMorph.current && (!vid || (vid.currentTime < 0.05 && vid.readyState < 2))) {
         triggerMorph();
       }
-    }, 1800);
+    }, 1200);
 
     // Safety fallback in case video stalls mid-play or autoplay is blocked
     const fallbackTimer = setTimeout(() => {
@@ -163,10 +178,12 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
     }, 8200);
 
     return () => {
+      window.cancelAnimationFrame(mountId);
       clearTimeout(stallTimer);
       clearTimeout(fallbackTimer);
       clearTimeout(hardDoneTimer);
       document.body.style.overflow = "";
+      delete document.documentElement.dataset.introActive;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -318,6 +335,8 @@ export function IntroVideoMorph({ targetId, onComplete }: IntroVideoMorphProps) 
           muted
           playsInline
           preload="auto"
+          disablePictureInPicture
+          disableRemotePlayback
           onEnded={triggerMorph}
           onTimeUpdate={(e) => {
             const vid = e.currentTarget;

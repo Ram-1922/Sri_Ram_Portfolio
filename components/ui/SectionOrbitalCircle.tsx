@@ -141,8 +141,10 @@ export function SectionOrbitalCircle({
       if (hoverTarget && hoverLayer) {
         const xTo = gsap.quickTo(hoverLayer, "x", { duration: 0.4, ease: "power3.out" });
         const yTo = gsap.quickTo(hoverLayer, "y", { duration: 0.4, ease: "power3.out" });
+        let cachedRect: DOMRect | null = null;
 
         const handlePointerEnter = () => {
+          cachedRect = hoverTarget.getBoundingClientRect();
           gsap.to(hoverLayer, {
             scaleX: 1.1,
             scaleY: 1.1,
@@ -154,14 +156,16 @@ export function SectionOrbitalCircle({
         };
 
         const handlePointerMove = (e: PointerEvent) => {
-          const rect = hoverTarget.getBoundingClientRect();
-          const relX = (e.clientX - rect.left) / rect.width - 0.5;
-          const relY = (e.clientY - rect.top) / rect.height - 0.5;
+          const rect = cachedRect ?? hoverTarget.getBoundingClientRect();
+          cachedRect = rect;
+          const relX = (e.clientX - rect.left) / (rect.width || 1) - 0.5;
+          const relY = (e.clientY - rect.top) / (rect.height || 1) - 0.5;
           xTo(relX * 24);
           yTo(relY * 18);
         };
 
         const handlePointerLeave = () => {
+          cachedRect = null;
           xTo(0);
           yTo(0);
           gsap.to(hoverLayer, {

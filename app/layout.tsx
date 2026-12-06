@@ -3,6 +3,7 @@ import { Nunito, Outfit, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Noise from "@/components/ui/Noise";
+import CustomCursor from "@/components/ui/CustomCursor";
 import SmoothScroll from "@/components/SmoothScroll";
 
 const nunito = Nunito({
@@ -54,6 +55,7 @@ export default function RootLayout({
         >
           <SmoothScroll>
             <Noise />
+            <CustomCursor />
             {children}
           </SmoothScroll>
         </ThemeProvider>

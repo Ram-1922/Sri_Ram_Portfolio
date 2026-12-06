@@ -56,12 +56,12 @@ export default function Header() {
   // Keep navbar & scroll progress hidden until intro video syncs on homepage top load
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const markReady = () => setIntroReady(true);
     if (window.location.pathname !== "/" || window.scrollY > 180) {
-      setIntroReady(true);
-      return;
+      const rafId = window.requestAnimationFrame(markReady);
+      return () => window.cancelAnimationFrame(rafId);
     }
 
-    const markReady = () => setIntroReady(true);
     window.addEventListener(INTRO_COMPLETE_EVENT, markReady);
     const safetyTimer = window.setTimeout(markReady, 7500);
 

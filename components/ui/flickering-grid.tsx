@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { cn } from "@/lib/utils"
+import { INTRO_COMPLETE_EVENT } from "@/components/ui/IntroVideoMorph"
 
 interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
   squareSize?: number
@@ -13,7 +14,6 @@ interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
   height?: number
   className?: string
   maxOpacity?: number
-  hollow?: boolean
 }
 
 export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
@@ -25,15 +25,13 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   height,
   className,
   maxOpacity = 0.3,
-  hollow = false,
   ...props
 }) => {
-  void hollow
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [isInView, setIsInView] = useState(false)
 
-  const memoizedColor = useMemo(() => {
+  const solidColor = useMemo(() => {
     const trimmed = color.trim()
     const hexMatch = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(trimmed)
     if (hexMatch) {
@@ -44,49 +42,50 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
       const r = parseInt(hex.slice(0, 2), 16)
       const g = parseInt(hex.slice(2, 4), 16)
       const b = parseInt(hex.slice(4, 6), 16)
-      return `rgba(${r}, ${g}, ${b},`
+      return `rgb(${r}, ${g}, ${b})`
     }
     const rgbMatch = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(trimmed)
     if (rgbMatch) {
-      return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]},`
+      return `rgb(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]})`
     }
     if (typeof window === "undefined") {
-      return `rgba(0, 0, 0,`
+      return "rgb(0, 0, 0)"
     }
     const canvas = document.createElement("canvas")
     canvas.width = canvas.height = 1
     const ctx = canvas.getContext("2d")
-    if (!ctx) return "rgba(255, 0, 0,"
+    if (!ctx) return "rgb(0, 0, 0)"
     ctx.fillStyle = trimmed
     ctx.fillRect(0, 0, 1, 1)
     const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
-    return `rgba(${r}, ${g}, ${b},`
+    return `rgb(${r}, ${g}, ${b})`
   }, [color])
 
   const setupCanvas = useCallback(
-    (canvas: HTMLCanvasElement, width: number, height: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-      canvas.width = width * dpr
-      canvas.height = height * dpr
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
-      const cols = Math.ceil(width / (squareSize + gridGap))
-      const rows = Math.ceil(height / (squareSize + gridGap))
+    (canvas: HTMLCanvasElement, targetWidth: number, targetHeight: number) => {
+      canvas.width = targetWidth
+      canvas.height = targetHeight
+      canvas.style.width = `${targetWidth}px`
+      canvas.style.height = `${targetHeight}px`
+      const step = squareSize + gridGap
+      const cols = Math.ceil(targetWidth / step)
+      const rows = Math.ceil(targetHeight / step)
 
       const squares = new Float32Array(cols * rows)
       for (let i = 0; i < squares.length; i++) {
         squares[i] = Math.random() * maxOpacity
       }
 
-      return { cols, rows, squares, dpr }
+      return { cols, rows, squares, step }
     },
     [squareSize, gridGap, maxOpacity]
   )
 
   const updateSquares = useCallback(
     (squares: Float32Array, deltaTime: number) => {
+      const threshold = flickerChance * deltaTime
       for (let i = 0; i < squares.length; i++) {
-        if (Math.random() < flickerChance * deltaTime) {
+        if (Math.random() < threshold) {
           squares[i] = Math.random() * maxOpacity
         }
       }
@@ -97,135 +96,156 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   const drawGrid = useCallback(
     (
       ctx: CanvasRenderingContext2D,
-      width: number,
-      height: number,
+      targetWidth: number,
+      targetHeight: number,
       cols: number,
       rows: number,
       squares: Float32Array,
-      dpr: number
+      step: number
     ) => {
-      ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = "transparent"
-      ctx.fillRect(0, 0, width, height)
+      ctx.clearRect(0, 0, targetWidth, targetHeight)
+      ctx.fillStyle = solidColor
 
       for (let i = 0; i < cols; i++) {
+        const x = i * step
+        const colOffset = i * rows
         for (let j = 0; j < rows; j++) {
-          const opacity = squares[i * rows + j]
-          ctx.fillStyle = `${memoizedColor}${opacity})`
-          ctx.fillRect(
-            i * (squareSize + gridGap) * dpr,
-            j * (squareSize + gridGap) * dpr,
-            squareSize * dpr,
-            squareSize * dpr
-          )
+          ctx.globalAlpha = squares[colOffset + j]
+          ctx.fillRect(x, j * step, squareSize, squareSize)
         }
       }
+      ctx.globalAlpha = 1
     },
-    [memoizedColor, squareSize, gridGap]
+    [solidColor, squareSize]
   )
 
   useEffect(() => {
     const canvas = canvasRef.current
     const container = containerRef.current
     const ctx = canvas?.getContext("2d") ?? null
+    if (!canvas || !container || !ctx) return undefined
+
     let animationFrameId: number | null = null
     let resizeObserver: ResizeObserver | null = null
     let intersectionObserver: IntersectionObserver | null = null
     let gridParams: ReturnType<typeof setupCanvas> | null = null
+    let lastTime = 0
 
-    if (canvas && container && ctx) {
-      const updateCanvasSize = (newWidth?: number, newHeight?: number) => {
-        const w = width || newWidth || container.clientWidth
-        const h = height || newHeight || container.clientHeight
-        if (w === 0 || h === 0) return
-        gridParams = setupCanvas(canvas, w, h)
-      }
-
-      let idleTimer: ReturnType<typeof setTimeout> | null = null
-      let idleId: number | null = null
-      const scheduleInit = () => {
-        if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
-          idleId = window.requestIdleCallback(() => updateCanvasSize(), { timeout: 350 })
-        } else {
-          idleTimer = globalThis.setTimeout(() => updateCanvasSize(), 200)
-        }
-      }
-      scheduleInit()
-
-      let lastTime = 0
-      const animate = (time: number) => {
-        if (!isInView) return
-        if (!gridParams) {
-          animationFrameId = requestAnimationFrame(animate)
-          return
-        }
-        const elapsed = time - lastTime
-        if (elapsed < 55) {
-          animationFrameId = requestAnimationFrame(animate)
-          return
-        }
-
-        const deltaTime = elapsed / 1000
-        lastTime = time
-
-        updateSquares(gridParams.squares, deltaTime)
-        drawGrid(
-          ctx,
-          canvas.width,
-          canvas.height,
-          gridParams.cols,
-          gridParams.rows,
-          gridParams.squares,
-          gridParams.dpr
-        )
-        animationFrameId = requestAnimationFrame(animate)
-      }
-
-      resizeObserver = new ResizeObserver((entries) => {
-        const entry = entries[0]
-        if (!entry) return
-        updateCanvasSize(entry.contentRect.width, entry.contentRect.height)
-      })
-      resizeObserver.observe(container)
-
-      intersectionObserver = new IntersectionObserver(
-        ([entry]) => {
-          setIsInView(entry.isIntersecting)
-        },
-        { threshold: 0 }
+    const updateCanvasSize = (newWidth?: number, newHeight?: number) => {
+      const w = width || newWidth || container.clientWidth
+      const h = height || newHeight || container.clientHeight
+      if (w === 0 || h === 0) return
+      gridParams = setupCanvas(canvas, w, h)
+      drawGrid(
+        ctx,
+        canvas.width,
+        canvas.height,
+        gridParams.cols,
+        gridParams.rows,
+        gridParams.squares,
+        gridParams.step
       )
-      intersectionObserver.observe(canvas)
+    }
 
-      if (isInView) {
+    let idleTimer: ReturnType<typeof setTimeout> | null = null
+    let idleId: number | null = null
+    const scheduleInit = () => {
+      if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(() => updateCanvasSize(), { timeout: 350 })
+      } else {
+        idleTimer = globalThis.setTimeout(() => updateCanvasSize(), 200)
+      }
+    }
+    scheduleInit()
+
+    const animate = (time: number) => {
+      if (!isInView || document.hidden || document.documentElement.dataset.introActive === "true") {
+        animationFrameId = null
+        return
+      }
+      if (!gridParams) {
         animationFrameId = requestAnimationFrame(animate)
+        return
+      }
+      const elapsed = time - lastTime
+      if (elapsed < 95) {
+        animationFrameId = requestAnimationFrame(animate)
+        return
       }
 
-      return () => {
-        if (idleId !== null && typeof window !== "undefined" && typeof window.cancelIdleCallback === "function") {
-          window.cancelIdleCallback(idleId)
-        }
-        if (idleTimer !== null) {
-          globalThis.clearTimeout(idleTimer)
-        }
-        if (animationFrameId !== null) {
-          cancelAnimationFrame(animationFrameId)
-        }
-        if (resizeObserver) {
-          resizeObserver.disconnect()
-        }
-        if (intersectionObserver) {
-          intersectionObserver.disconnect()
-        }
+      const deltaTime = Math.min(elapsed / 1000, 0.25)
+      lastTime = time
+
+      updateSquares(gridParams.squares, deltaTime)
+      drawGrid(
+        ctx,
+        canvas.width,
+        canvas.height,
+        gridParams.cols,
+        gridParams.rows,
+        gridParams.squares,
+        gridParams.step
+      )
+      animationFrameId = requestAnimationFrame(animate)
+    }
+
+    const startIfReady = () => {
+      if (
+        animationFrameId === null &&
+        isInView &&
+        !document.hidden &&
+        document.documentElement.dataset.introActive !== "true"
+      ) {
+        lastTime = performance.now()
+        animationFrameId = requestAnimationFrame(animate)
       }
     }
 
-    return undefined
+    resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
+      updateCanvasSize(entry.contentRect.width, entry.contentRect.height)
+    })
+    resizeObserver.observe(container)
+
+    intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting)
+      },
+      { threshold: 0 }
+    )
+    intersectionObserver.observe(canvas)
+
+    document.addEventListener("visibilitychange", startIfReady)
+    window.addEventListener(INTRO_COMPLETE_EVENT, startIfReady)
+
+    startIfReady()
+
+    return () => {
+      if (idleId !== null && typeof window !== "undefined" && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId)
+      }
+      if (idleTimer !== null) {
+        globalThis.clearTimeout(idleTimer)
+      }
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId)
+      }
+      if (resizeObserver) {
+        resizeObserver.disconnect()
+      }
+      if (intersectionObserver) {
+        intersectionObserver.disconnect()
+      }
+      document.removeEventListener("visibilitychange", startIfReady)
+      window.removeEventListener(INTRO_COMPLETE_EVENT, startIfReady)
+    }
   }, [setupCanvas, updateSquares, drawGrid, width, height, isInView])
 
   return (
     <div
       ref={containerRef}
-      className={cn(`h-full w-full ${className}`)}
+      className={cn("h-full w-full", className)}
       {...props}
     >
       <canvas

@@ -24,7 +24,6 @@ export default function Home() {
           color="#60A5FA"
           maxOpacity={0.22}
           flickerChance={0.2}
-          hollow={true}
         />
       </div>
 

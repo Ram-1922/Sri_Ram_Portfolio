@@ -130,8 +130,7 @@ class SmtpClient {
       const prev = this.socket;
       this.detachListeners(prev);
       const onErr = (err: Error) => reject(err);
-      let secureSock: tls.TLSSocket;
-      secureSock = tls.connect(
+      const secureSock: tls.TLSSocket = tls.connect(
         {
           socket: prev,
           host,
@@ -162,8 +161,7 @@ class SmtpClient {
 function connectSocket(host: string, port: number, secure: boolean): Promise<net.Socket | tls.TLSSocket> {
   return new Promise((resolve, reject) => {
     const onErr = (err: Error) => reject(err);
-    let sock: net.Socket | tls.TLSSocket;
-    sock = secure
+    const sock: net.Socket | tls.TLSSocket = secure
       ? tls.connect({ host, port, servername: host }, () => {
           sock.off("error", onErr);
           resolve(sock);

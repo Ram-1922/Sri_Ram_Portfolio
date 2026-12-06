@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { PORTFOLIO_DATA } from "@/data";
@@ -8,14 +8,13 @@ import { GitBranch, Rocket, X } from "lucide-react";
 import { IosCard } from "@/components/ui/IosCard";
 import { SectionOrbitalCircle } from "@/components/ui/SectionOrbitalCircle";
 import { PolyHavenHeroBg } from "@/components/ui/PolyHavenHeroBg";
+import { ViewportMount } from "@/components/ui/ViewportMount";
+
+const emptySubscribe = () => () => {};
 
 export default function Projects() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [offlineProject, setOfflineProject] = useState<string | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!offlineProject) return;
@@ -46,7 +45,7 @@ export default function Projects() {
             Featured Work<span className="text-blue-400">.</span>
           </h2>
           <p className="font-mono text-xs lg:text-sm uppercase tracking-widest font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-300">
-            // Selected_Builds
+            {"// Selected_Builds"}
           </p>
           <p className="text-base sm:text-lg lg:text-xl text-slate-300 dark:text-slate-200 font-medium leading-relaxed">
             Selected projects demonstrating AI integration, intelligent state management, and full-stack architecture.
@@ -55,7 +54,8 @@ export default function Projects() {
       </div>
 
       <div className="w-full lg:w-2/3 flex flex-col gap-10 lg:gap-[15vh] pb-[5vh] lg:pb-[10vh] relative z-20">
-        {PORTFOLIO_DATA.projects.map((project, idx) => {
+        <ViewportMount fallbackHeight="1700px" rootMargin="1400px 0px">
+          {PORTFOLIO_DATA.projects.map((project, idx) => {
           // Check if the project has a valid live link
           const isLiveAvailable = project.live && project.live !== "#" && project.live !== "";
 
@@ -155,7 +155,8 @@ export default function Projects() {
               </IosCard>
             </div>
           );
-        })}
+          })}
+        </ViewportMount>
       </div>
       </div>
 

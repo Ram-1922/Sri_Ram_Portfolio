@@ -1,5 +1,5 @@
 import React from "react";
-import { Trophy, Medal, Award, CheckCircle, Rocket, FileBadge } from "lucide-react";
+import { Trophy, Medal, CheckCircle, Rocket, FileBadge } from "lucide-react";
 
 // 1. HERO ROLES
 export const HERO_ROLES = [
@@ -8,13 +8,7 @@ export const HERO_ROLES = [
   "Editor"
 ];
 
-// 2. MARQUEE TECH STACK
-export const MARQUEE_TECH = [
-  "Vanilla JS", "React", "Next.js", "Firebase", "Python",
-  "Flask", "AI", "Tailwind", "MongoDB", "OpenCV"
-];
-
-// 3. SKILLS FALLBACKS
+// 2. SKILLS FALLBACKS
 export const SKILLS_DBMS = ["MongoDB", "MySQL","Redis"];
 export const SKILLS_TOOLS = ["Python", "Java", "C"];
 

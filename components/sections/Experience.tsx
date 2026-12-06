@@ -52,7 +52,7 @@ export default function Experience() {
               <span>Experience<span className="text-blue-500">.</span></span>
             </h2>
             <p className="font-mono text-xs select-none lg:text-sm uppercase tracking-widest mt-2 font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
-              // Work_History
+              {"// Work_History"}
             </p>
             <p className="text-slate-600 select-none dark:text-slate-300 text-sm lg:text-base mt-4 max-w-xs">
               A chronological timeline of my professional experience, internships, and technical learning.

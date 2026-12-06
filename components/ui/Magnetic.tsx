@@ -5,22 +5,29 @@ import { motion } from "framer-motion";
 
 export default function Magnetic({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const boundsRef = useRef<{ height: number; width: number; left: number; top: number } | null>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
 
+  const updateBounds = () => {
+    if (!ref.current) return;
+    const { height, width, left, top } = ref.current.getBoundingClientRect();
+    boundsRef.current = { height, width, left, top };
+  };
+
   const handleMouse = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { clientX, clientY } = e;
-    // Get the exact dimensions and position of the wrapped element
-    const { height, width, left, top } = ref.current!.getBoundingClientRect();
-    
-    // Calculate distance from center
-    const middleX = clientX - (left + width / 2);
-    const middleY = clientY - (top + height / 2);
-    
+    if (!boundsRef.current) updateBounds();
+    const bounds = boundsRef.current;
+    if (!bounds) return;
+
+    const middleX = e.clientX - (bounds.left + bounds.width / 2);
+    const middleY = e.clientY - (bounds.top + bounds.height / 2);
+
     // The multiplier (0.3) dictates how strong the magnetic pull is
     setPosition({ x: middleX * 0.3, y: middleY * 0.3 });
   };
 
   const reset = () => {
+    boundsRef.current = null;
     setPosition({ x: 0, y: 0 });
   };
 
@@ -30,6 +37,7 @@ export default function Magnetic({ children }: { children: React.ReactNode }) {
     <motion.div
       style={{ position: "relative", display: "inline-flex" }}
       ref={ref}
+      onMouseEnter={updateBounds}
       onMouseMove={handleMouse}
       onMouseLeave={reset}
       animate={{ x, y }}

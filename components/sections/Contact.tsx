@@ -371,6 +371,7 @@ export default function ExperienceContact() {
 
   useEffect(() => {
     let hasSavedCountry = false;
+    let restoreRafId: number | null = null;
     try {
       const saved = sessionStorage.getItem(SENDER_STORAGE_KEY);
       if (saved) {
@@ -382,15 +383,19 @@ export default function ExperienceContact() {
         };
         const loadedCountry =
           COUNTRY_CODES.find((c) => c.iso === parsed.countryIso) ?? COUNTRY_CODES[0];
-        if (parsed.name) setName(parsed.name);
-        if (parsed.email) setEmail(parsed.email);
         if (parsed.countryIso && COUNTRY_CODES.some((c) => c.iso === parsed.countryIso)) {
-          setCountryIso(parsed.countryIso);
           hasSavedCountry = true;
         }
-        if (parsed.phone) {
-          setPhone(parsed.phone.replace(/\D/g, "").slice(0, loadedCountry.maxDigits));
-        }
+        restoreRafId = window.requestAnimationFrame(() => {
+          if (parsed.name) setName(parsed.name);
+          if (parsed.email) setEmail(parsed.email);
+          if (parsed.countryIso && COUNTRY_CODES.some((c) => c.iso === parsed.countryIso)) {
+            setCountryIso(parsed.countryIso);
+          }
+          if (parsed.phone) {
+            setPhone(parsed.phone.replace(/\D/g, "").slice(0, loadedCountry.maxDigits));
+          }
+        });
       }
     } catch {
       // ignore invalid session storage data
@@ -418,8 +423,12 @@ export default function ExperienceContact() {
 
     const sectionEl = document.getElementById("resume-contact");
     if (!sectionEl || typeof IntersectionObserver === "undefined") {
-      setShowHologram(true);
-      return () => window.removeEventListener(EXPAND_SECTIONS_EVENT, onExpand);
+      const expandRaf = window.requestAnimationFrame(() => setShowHologram(true));
+      return () => {
+        if (restoreRafId !== null) window.cancelAnimationFrame(restoreRafId);
+        window.cancelAnimationFrame(expandRaf);
+        window.removeEventListener(EXPAND_SECTIONS_EVENT, onExpand);
+      };
     }
 
     const observer = new IntersectionObserver(
@@ -434,6 +443,7 @@ export default function ExperienceContact() {
     observer.observe(sectionEl);
 
     return () => {
+      if (restoreRafId !== null) window.cancelAnimationFrame(restoreRafId);
       window.removeEventListener(EXPAND_SECTIONS_EVENT, onExpand);
       observer.disconnect();
     };
@@ -566,7 +576,7 @@ export default function ExperienceContact() {
           <Send className="text-sky-500 block w-6 h-6 lg:w-8 lg:h-8 shrink-0" />
         </h2>
         <p className="font-mono text-xs lg:text-sm uppercase tracking-widest font-bold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
-          // Ready_to_Connect?
+          {"// Ready_to_Connect?"}
         </p>
         <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium max-w-xl leading-relaxed">
           Explore the interactive holographic resume projection or drop a message below.

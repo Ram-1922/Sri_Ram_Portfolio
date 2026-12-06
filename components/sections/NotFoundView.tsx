@@ -23,7 +23,6 @@ export default function NotFoundView() {
           color="#3b82f6"
           maxOpacity={0.22}
           flickerChance={0.14}
-          hollow={true}
         />
       </div>
 

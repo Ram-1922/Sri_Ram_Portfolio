@@ -1,29 +1,23 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import {
   ThemeTransitionOverlay,
   type ThemeTransitionMode,
 } from "@/components/ui/ThemeTransitionOverlay";
 
+const emptySubscribe = () => () => {};
+
 export default function TerminalToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  const [text, setText] = useState("");
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [typedText, setTypedText] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [transitionMode, setTransitionMode] = useState<ThemeTransitionMode>(null);
 
   const isAnimatingRef = useRef(false);
   const pendingThemeRef = useRef<"dark" | "light" | null>(null);
-
-  // Initialize the text once mounted (skip while custom transition typing is running)
-  useEffect(() => {
-    setMounted(true);
-    if (resolvedTheme && !isAnimatingRef.current) {
-      setText(`"${resolvedTheme}"`);
-    }
-  }, [resolvedTheme]);
 
   const handleApplyTheme = useCallback(() => {
     if (pendingThemeRef.current) {
@@ -39,17 +33,20 @@ export default function TerminalToggle() {
 
     // Type out the new theme value after the light/dark reveal
     for (let i = 1; i <= nextLabel.length; i++) {
-      setText(nextLabel.slice(0, i));
+      setTypedText(nextLabel.slice(0, i));
       await new Promise((r) => setTimeout(r, 70));
     }
 
     pendingThemeRef.current = null;
     isAnimatingRef.current = false;
+    setTypedText(null);
     setIsTyping(false);
   }, []);
 
   // Prevent hydration mismatch
   if (!mounted) return <div className="w-[68px] sm:w-[140px] h-9" />;
+
+  const text = typedText ?? (resolvedTheme ? `"${resolvedTheme}"` : "");
 
   const handleToggle = async () => {
     if (isTyping || isAnimatingRef.current) return;
@@ -63,7 +60,7 @@ export default function TerminalToggle() {
 
     // Step 1: Backspace the current theme string quickly
     for (let i = current.length; i >= 0; i--) {
-      setText(current.slice(0, i));
+      setTypedText(current.slice(0, i));
       await new Promise((r) => setTimeout(r, 42));
     }
 

@@ -1,6 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
 import { Renderer, Program, Triangle, Mesh } from 'ogl';
-import './LightRays.css';
 
 export type RaysOrigin =
   | 'top-center'
@@ -331,6 +330,11 @@ void main() {
       let lastFrameTime = 0;
       const loop = (t: number) => {
         if (!rendererRef.current || !uniformsRef.current || !meshRef.current) {
+          animationIdRef.current = null;
+          return;
+        }
+        if (document.hidden) {
+          animationIdRef.current = null;
           return;
         }
 
@@ -356,13 +360,23 @@ void main() {
           animationIdRef.current = requestAnimationFrame(loop);
         } catch (error) {
           console.warn('WebGL rendering error:', error);
+          animationIdRef.current = null;
           return;
         }
       };
 
+      const handleVisibility = () => {
+        if (!document.hidden && animationIdRef.current === null && rendererRef.current) {
+          animationIdRef.current = requestAnimationFrame(loop);
+        }
+      };
+
       window.addEventListener('resize', updatePlacement);
+      document.addEventListener('visibilitychange', handleVisibility);
       updatePlacement();
-      animationIdRef.current = requestAnimationFrame(loop);
+      if (!document.hidden) {
+        animationIdRef.current = requestAnimationFrame(loop);
+      }
 
       cleanupFunctionRef.current = () => {
         if (animationIdRef.current) {
@@ -371,6 +385,7 @@ void main() {
         }
 
         window.removeEventListener('resize', updatePlacement);
+        document.removeEventListener('visibilitychange', handleVisibility);
 
         if (renderer) {
           try {
@@ -474,7 +489,7 @@ void main() {
     return (
       <div
         aria-hidden="true"
-        className={`light-rays-container ${className}`.trim()}
+        className={`w-full h-full relative pointer-events-none z-[3] overflow-hidden ${className}`.trim()}
         style={{
           background:
             'radial-gradient(ellipse 68% 65% at 50% -6%, rgba(117, 178, 252, 0.34) 0%, rgba(56, 189, 248, 0.14) 42%, transparent 78%), conic-gradient(from 165deg at 50% -10%, transparent 0deg, rgba(117, 178, 252, 0.18) 10deg, transparent 18deg, rgba(117, 178, 252, 0.22) 28deg, transparent 36deg)',
@@ -483,7 +498,7 @@ void main() {
     );
   }
 
-  return <div ref={containerRef} className={`light-rays-container ${className}`.trim()} />;
+  return <div ref={containerRef} className={`w-full h-full relative pointer-events-none z-[3] overflow-hidden ${className}`.trim()} />;
 };
 
 export default LightRays;
