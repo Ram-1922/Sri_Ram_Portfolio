@@ -409,17 +409,16 @@ export default function HologramResume({ speed = 420, startDelay = 950, classNam
               </div>
 
               <div className="hr-btns relative z-10">
-                <button
-                  type="button"
-                  className={`keycap-btn w-full flex items-center justify-center gap-2.5 px-4 py-2.5 font-mono text-xs font-bold ${
-                    done ? "keycap-muted opacity-60 cursor-default" : "keycap-sky"
-                  }`}
-                  onClick={skip}
-                  disabled={done}
-                >
-                  <FastForward className="w-3.5 h-3.5" />
-                  Skip typing
-                </button>
+                {!done && (
+                  <button
+                    type="button"
+                    className="keycap-btn keycap-sky w-full flex items-center justify-center gap-2.5 px-4 py-2.5 font-mono text-xs font-bold"
+                    onClick={skip}
+                  >
+                    <FastForward className="w-3.5 h-3.5" />
+                    Skip typing
+                  </button>
+                )}
                 <a
                   href="/Sri_Ram_M.pdf"
                   download
@@ -462,8 +461,8 @@ export default function HologramResume({ speed = 420, startDelay = 950, classNam
               <i className="hr-c hr-c-tr" />
               <i className="hr-c hr-c-bl" />
               <i className="hr-c hr-c-br" />
-              <span className="hr-tag hr-tag-tl">holo-display · resume.dat</span>
-              <span className="hr-tag hr-tag-tr">{done ? "projection stable" : `rendering ${pct}%`}</span>
+              <span className="hr-tag hr-tag-tl">resume.pdf</span>
+              <span className="hr-tag hr-tag-tr">{done ? "projection" : `rendering ${pct}%`}</span>
               <span className="hr-tag hr-tag-bl">sri ram m</span>
               <span className="hr-tag hr-tag-br">{done ? "● online" : "● receiving"}</span>
 

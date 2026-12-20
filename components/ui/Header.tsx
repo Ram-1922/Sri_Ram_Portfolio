@@ -22,7 +22,7 @@ const ContactButton = ({ scrollTo }: { scrollTo: (id: string) => void }) => {
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       onClick={() => scrollTo("resume-contact")}
-      className="keycap-btn keycap-sm keycap-primary relative px-3.5 py-1.5 sm:px-4 sm:py-2 font-mono text-[10px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2"
+      className="keycap-btn keycap-sm keycap-primary relative h-8 sm:h-9 px-3.5 sm:px-4 font-mono text-[10px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2"
     >
       <span
         aria-hidden="true"

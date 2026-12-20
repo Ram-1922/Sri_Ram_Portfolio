@@ -44,7 +44,7 @@ export default function TerminalToggle() {
   }, []);
 
   // Prevent hydration mismatch
-  if (!mounted) return <div className="w-[68px] sm:w-[140px] h-9" />;
+  if (!mounted) return <div className="w-[68px] sm:w-[140px] h-8 sm:h-9" />;
 
   const text = typedText ?? (resolvedTheme ? `"${resolvedTheme}"` : "");
 
@@ -74,7 +74,7 @@ export default function TerminalToggle() {
     <>
       <button
         onClick={handleToggle}
-        className="keycap-btn keycap-sm keycap-neutral flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs"
+        className="keycap-btn keycap-sm keycap-neutral h-8 sm:h-9 flex items-center gap-1.5 px-3 sm:px-3.5 font-mono text-[10px] sm:text-xs"
       >
         <span className="hidden sm:inline text-purple-600 dark:text-purple-400 font-bold tracking-wide">
           sys.theme

@@ -54,8 +54,8 @@ export const EXPERIENCE_DATA = [
   {
     role: "Full Stack Engineer",
     company: "SynecX AI Labs",
-    date: "October 2026 – Present",
-    statusBadge: "Present",
+    date: "October 2026 – December 2026",
+    statusBadge: "",
     points: [
       "Working as a Full Stack Engineer intern, contributing to the development and enhancement of web applications.",
       "Building and integrating frontend and backend components while working with modern web technologies and REST APIs.",
